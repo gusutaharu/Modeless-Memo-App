@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
 test('should navigate to the about page', async ({ page }) => {
-  await page.goto('http://localhost:3000/');
+  await page.goto('/');
   await expect(page.locator('h1')).toContainText('To get started');
 });
