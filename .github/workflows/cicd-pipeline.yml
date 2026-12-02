@@ -30,7 +30,7 @@ jobs:
 
   deploy:
     needs: test
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop'|| github.ref == 'refs/heads/chore/*')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop'|| github.ref == 'refs/heads/chore/add-linter-formatter')
     runs-on: ubuntu-latest
     env:
       VERCEL_ORG_ID: ${{ secrets.ORG_ID }}
