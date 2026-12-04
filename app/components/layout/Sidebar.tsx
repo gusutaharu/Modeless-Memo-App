@@ -1,10 +1,16 @@
+import { Ellipsis, Folder, FolderPlusCorner } from 'lucide-react';
+
 import Button from '../ui/Button.module.scss';
 import IconButton from '../ui/IconButton.module.scss';
 import styles from './Sidebar.module.scss';
 
+function formatCount(count: number, max = 99): string {
+  return count > max ? `${max}+` : count.toString();
+}
+
 export function Sidebar() {
   const FOLEDERS = [
-    { id: 1, name: 'メモ１', count: 3 },
+    { id: 1, name: 'メモ１aaaaaaaaaaaaa', count: 300 },
     { id: 2, name: 'メモ２', count: 5 },
     { id: 3, name: 'メモ３', count: 2 },
     { id: 4, name: 'メモ４', count: 7 },
@@ -28,20 +34,33 @@ export function Sidebar() {
   return (
     <aside className={styles.sidebar}>
       <div className={styles.top}>
-        <button className={IconButton.button}>あ</button>
+        <button className={IconButton.button}>
+          <FolderPlusCorner />
+        </button>
       </div>
       <nav className={styles.folderNav}>
         <ul>
           {FOLEDERS.map((folder) => (
             <li key={folder.id} className={styles.folder}>
-              <span>{folder.count}</span>
-              {folder.name}
+              <span className={styles.folderIcon}>
+                <Folder size={32} />
+                <span className={styles.folderCount}>
+                  {formatCount(folder.count)}
+                </span>
+              </span>
+              <p className={styles.folderName}>{folder.name}</p>
+              <button className={`${IconButton.button} ${IconButton.sm}`}>
+                <Ellipsis size={16} />
+              </button>
             </li>
           ))}
         </ul>
       </nav>
       <div>
-        <button className={Button.button}>フォルダを作成</button>
+        <button className={Button.button}>
+          <FolderPlusCorner />
+          フォルダを作成
+        </button>
       </div>
     </aside>
   );
