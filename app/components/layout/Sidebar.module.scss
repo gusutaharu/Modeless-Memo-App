@@ -1,0 +1,33 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 250px;
+  border-right: 1px solid #fff;
+  color: #4f378a;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.top {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  padding: 0 10px;
+}
+
+.folderNav {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.folder {
+  display: flex;
+  height: 50px;
+  align-items: center;
+  padding: 0 20px;
+  cursor: pointer;
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+}

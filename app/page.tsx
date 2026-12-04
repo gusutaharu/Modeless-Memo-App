@@ -1,3 +1,15 @@
+import { Sidebar } from './components/layout/Sidebar';
+import styles from './MemoApp.module.scss';
+
 export default function Home() {
-  return <h1>To get started</h1>;
+  return (
+    <div className={styles.memoApp}>
+      <Sidebar />
+      <div>
+        <header></header>
+        <section></section>
+        <main></main>
+      </div>
+    </div>
+  );
 }
