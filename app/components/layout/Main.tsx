@@ -1,5 +1,7 @@
 import { PanelLeft, Search, SquarePen, User } from 'lucide-react';
 
+import { MemoEditor } from '../memo/MemoEditor';
+import { MemoList } from '../memo/MemoList';
 import IconButton from '../ui/IconButton.module.scss';
 import styles from './Main.module.scss';
 
@@ -23,9 +25,9 @@ export function Main() {
           </button>
         </div>
       </header>
-      <div>
-        <div></div>
-        <main></main>
+      <div className={styles.content}>
+        <MemoList />
+        <MemoEditor />
       </div>
     </div>
   );

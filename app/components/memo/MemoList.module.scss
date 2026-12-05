@@ -1,0 +1,60 @@
+.wrapper {
+  height: 100%;
+  width: 230px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #fff;
+  color: #4f378a;
+}
+
+.top {
+  display: flex;
+  padding: 20px;
+  gap: 20px;
+  align-items: center;
+}
+
+.folderTitle {
+  font-size: 20px;
+}
+
+.memoCount {
+  font-size: 10px;
+}
+
+.memoList {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  border-top: 1px solid #fff;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.memo {
+  display: flex;
+  flex-direction: column;
+  height: 80px;
+  padding: 20px 20px;
+  border-bottom: 1px solid #fff;
+  cursor: pointer;
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+  }
+}
+
+.memoTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.createdat {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.bottom {
+  flex-shrink: 0;
+}
