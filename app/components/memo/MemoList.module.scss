@@ -28,6 +28,7 @@
   overflow-y: auto;
   border-top: 1px solid #fff;
   background: rgba(255, 255, 255, 0.3);
+  overscroll-behavior: contain;
 }
 
 .memo {
