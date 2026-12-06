@@ -8,7 +8,7 @@ export function MemoEditor() {
     createdat: '2026年11月30日',
   };
   return (
-    <main className={styles.editor}>
+    <div className={styles.container}>
       <p className={styles.date}>{SELCTED_MEMO.createdat}</p>
 
       <div className={styles.editArea}>
@@ -23,6 +23,6 @@ export function MemoEditor() {
           defaultValue={SELCTED_MEMO.content}
         ></textarea>
       </div>
-    </main>
+    </div>
   );
 }

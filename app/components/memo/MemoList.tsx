@@ -25,7 +25,7 @@ export function MemoList() {
     { id: 9, title: '12/3のタスク', createdat: '11/28' },
   ];
   return (
-    <div className={styles.wrapper}>
+    <div className={styles.container}>
       <div className={styles.top}>
         <div>
           <Folder />

@@ -32,7 +32,7 @@ export function Sidebar() {
     { id: 20, name: 'メモ２０', count: 1 },
   ];
   return (
-    <aside className={styles.sidebar}>
+    <div className={styles.sidebar}>
       <div className={styles.top}>
         <button className={IconButton.button}>
           <FolderPlusCorner />
@@ -62,6 +62,6 @@ export function Sidebar() {
           フォルダを作成
         </button>
       </div>
-    </aside>
+    </div>
   );
 }
