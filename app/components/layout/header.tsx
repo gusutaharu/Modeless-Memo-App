@@ -1,7 +1,7 @@
 import { PanelLeft, Search, SquarePen, User } from 'lucide-react';
 
 import IconButton from '../ui/IconButton.module.scss';
-import styles from './Main.module.scss';
+import styles from './Header.module.scss';
 
 export function Header() {
   return (
