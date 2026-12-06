@@ -1,4 +1,4 @@
-.header {
+.desktopHeader {
   height: 60px;
   display: flex;
   align-items: center;
@@ -35,4 +35,13 @@
 .rightSide {
   display: flex;
   gap: 10px;
+}
+
+.mobileHeader {
+  width: 100%;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  color: #4f378a;
 }

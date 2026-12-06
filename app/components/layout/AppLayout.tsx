@@ -1,25 +1,50 @@
-import { MemoEditor } from '../memo/MemoEditor';
-import { MemoList } from '../memo/MemoList';
-import styles from './AppLayout.module.scss';
-import { Header } from './header';
-import { Sidebar } from './Sidebar';
+import { ReactNode } from 'react';
 
-export function Applayout() {
+import styles from './AppLayout.module.scss';
+
+export type MobileStep = 'folders' | 'list' | 'editor';
+
+type AppLayoutProps = {
+  sidebar: ReactNode;
+  desktopHeader: ReactNode;
+  mobileHeader: ReactNode;
+  memoList: ReactNode;
+  memoEditor: ReactNode;
+  activeStep: MobileStep;
+};
+
+export function Applayout({
+  sidebar,
+  desktopHeader,
+  mobileHeader,
+  memoList,
+  memoEditor,
+  activeStep,
+}: AppLayoutProps) {
+  const showRightArea = activeStep === 'list' || activeStep === 'editor';
   return (
     <div className={styles.layout}>
-      <aside className={styles.sidebarPane}>
-        <Sidebar />
+      <div className={styles.mobileHeader}>{mobileHeader}</div>
+      <aside
+        className={styles.sidebarPane}
+        data-active={activeStep === 'folders'}
+      >
+        {sidebar}
       </aside>
-      <div className={styles.main}>
-        <div className={styles.topHeader}>
-          <Header />
-        </div>
+      <div className={styles.rightArea} data-active={showRightArea}>
+        <div className={styles.desktopHeader}>{desktopHeader}</div>
         <div className={styles.content}>
-          <div className={styles.memoListPane}>
-            <MemoList />
+          <div
+            className={styles.memoListPane}
+            data-active={activeStep === 'list'}
+          >
+            {memoList}
           </div>
-          <main className={styles.editorPane}>
-            <MemoEditor />
+          <main
+            className={styles.editorPane}
+            data-active={activeStep === 'editor'}
+          >
+            {memoEditor}
           </main>
         </div>
       </div>

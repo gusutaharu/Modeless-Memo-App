@@ -3,9 +3,9 @@ import { PanelLeft, Search, SquarePen, User } from 'lucide-react';
 import IconButton from '../ui/IconButton.module.scss';
 import styles from './Header.module.scss';
 
-export function Header() {
+export function DesktopHeader() {
   return (
-    <header className={styles.header}>
+    <header className={styles.desktopHeader}>
       <button className={IconButton.button}>
         <PanelLeft />
       </button>
