@@ -4,33 +4,33 @@ import Button from '../ui/Button.module.scss';
 import IconButton from '../ui/IconButton.module.scss';
 import styles from './Sidebar.module.scss';
 
+export type SidebarFolder = {
+  id: number;
+  name: string;
+  count: number;
+};
+
+type SidebarProps = {
+  folders?: SidebarFolder[];
+  selectedFolderId?: number | null;
+  onSelectFolder?: (id: number) => void;
+};
+
+const DEFAULT_FOLDERS: SidebarFolder[] = [
+  { id: 1, name: 'メモ１', count: 1 },
+  { id: 2, name: '仕事・タスク', count: 2 },
+  { id: 3, name: '買い物・生活', count: 3 },
+];
+
 function formatCount(count: number, max = 99): string {
   return count > max ? `${max}+` : count.toString();
 }
 
-export function Sidebar() {
-  const FOLEDERS = [
-    { id: 1, name: 'メモ１aaaaaaaaaaaaa', count: 300 },
-    { id: 2, name: 'メモ２', count: 5 },
-    { id: 3, name: 'メモ３', count: 2 },
-    { id: 4, name: 'メモ４', count: 7 },
-    { id: 5, name: 'メモ５', count: 1 },
-    { id: 6, name: 'メモ６', count: 4 },
-    { id: 7, name: 'メモ７', count: 6 },
-    { id: 8, name: 'メモ８', count: 0 },
-    { id: 9, name: 'メモ９', count: 8 },
-    { id: 10, name: 'メモ１０', count: 2 },
-    { id: 11, name: 'メモ１１', count: 3 },
-    { id: 12, name: 'メモ１２', count: 5 },
-    { id: 13, name: 'メモ１３', count: 1 },
-    { id: 14, name: 'メモ１４', count: 4 },
-    { id: 15, name: 'メモ１５', count: 6 },
-    { id: 16, name: 'メモ１６', count: 0 },
-    { id: 17, name: 'メモ１７', count: 2 },
-    { id: 18, name: 'メモ１８', count: 3 },
-    { id: 19, name: 'メモ１９', count: 5 },
-    { id: 20, name: 'メモ２０', count: 1 },
-  ];
+export function Sidebar({
+  folders = DEFAULT_FOLDERS,
+  selectedFolderId = 1,
+  onSelectFolder,
+}: SidebarProps) {
   return (
     <div className={styles.sidebar}>
       <div className={styles.top}>
@@ -40,23 +40,31 @@ export function Sidebar() {
       </div>
       <nav className={styles.folderNav}>
         <ul>
-          {FOLEDERS.map((folder) => (
-            <li key={folder.id} className={styles.folder}>
-              <span className={styles.folderIcon}>
-                <Folder size={32} />
-                <span className={styles.folderCount}>
-                  {formatCount(folder.count)}
+          {folders.map((folder) => {
+            const isSelected = folder.id === selectedFolderId;
+            return (
+              <li
+                key={folder.id}
+                className={styles.folder}
+                data-selected={isSelected}
+                onClick={() => onSelectFolder?.(folder.id)}
+              >
+                <span className={styles.folderIcon}>
+                  <Folder size={32} />
+                  <span className={styles.folderCount}>
+                    {formatCount(folder.count)}
+                  </span>
                 </span>
-              </span>
-              <p className={styles.folderName}>{folder.name}</p>
-              <button className={`${IconButton.button} ${IconButton.sm}`}>
-                <Ellipsis size={16} />
-              </button>
-            </li>
-          ))}
+                <p className={styles.folderName}>{folder.name}</p>
+                <button className={`${IconButton.button} ${IconButton.sm}`}>
+                  <Ellipsis size={16} />
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </nav>
-      <div>
+      <div className={styles.bottom}>
         <button className={Button.button}>
           <FolderPlusCorner />
           フォルダを作成
