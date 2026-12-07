@@ -10,7 +10,12 @@ import { MemoEditor } from './components/memo/MemoEditor';
 import { MemoList } from './components/memo/MemoList';
 
 export default function Home() {
-  const [activeStep, setActiveStep] = useState<MobileStep>('editor');
+  const [activeStep, setActiveStep] = useState<MobileStep>('folders');
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
+
+  const handleSidebarToggle = () => {
+    setIsSidebarOpen(!isSidebarOpen);
+  };
 
   const handleSelectFolder = () => {
     setActiveStep('list');
@@ -30,8 +35,14 @@ export default function Home() {
   return (
     <Applayout
       activeStep={activeStep}
+      isSidebarOpen={isSidebarOpen}
       sidebar={<Sidebar onSelectFolder={handleSelectFolder} />}
-      desktopHeader={<DesktopHeader />}
+      desktopHeader={
+        <DesktopHeader
+          isSidebarOpen={isSidebarOpen}
+          onToggleSidebar={handleSidebarToggle}
+        />
+      }
       mobileHeader={
         <MobileHeader
           activeStep={activeStep}

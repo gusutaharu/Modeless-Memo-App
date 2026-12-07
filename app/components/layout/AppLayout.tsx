@@ -5,6 +5,7 @@ import styles from './AppLayout.module.scss';
 export type MobileStep = 'folders' | 'list' | 'editor';
 
 type AppLayoutProps = {
+  isSidebarOpen: boolean;
   sidebar: ReactNode;
   desktopHeader: ReactNode;
   mobileHeader: ReactNode;
@@ -14,6 +15,7 @@ type AppLayoutProps = {
 };
 
 export function Applayout({
+  isSidebarOpen,
   sidebar,
   desktopHeader,
   mobileHeader,
@@ -28,6 +30,7 @@ export function Applayout({
       <aside
         className={styles.sidebarPane}
         data-active={activeStep === 'folders'}
+        data-open={isSidebarOpen}
       >
         {sidebar}
       </aside>
