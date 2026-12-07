@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 
-import { Applayout, MobileStep } from './components/layout/AppLayout';
+import { MobileStep } from '@/lib/definitions';
+
+import { Applayout } from './components/layout/AppLayout';
 import { DesktopHeader } from './components/layout/DesktopHeader';
 import { MobileHeader } from './components/layout/MobileHeader';
 import { Sidebar } from './components/layout/Sidebar';

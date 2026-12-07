@@ -1,8 +1,8 @@
 import { ReactNode } from 'react';
 
-import styles from './AppLayout.module.scss';
+import { MobileStep } from '@/lib/definitions';
 
-export type MobileStep = 'folders' | 'list' | 'editor';
+import styles from './AppLayout.module.scss';
 
 type AppLayoutProps = {
   isSidebarOpen: boolean;

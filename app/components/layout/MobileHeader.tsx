@@ -1,7 +1,8 @@
 import { Ellipsis, FolderPlusCorner, SquarePen, User } from 'lucide-react';
 
+import { MobileStep } from '@/lib/definitions';
+
 import IconButton from '../ui/IconButton.module.scss';
-import { MobileStep } from './AppLayout';
 import styles from './Header.module.scss';
 
 type MobileHeaderProps = {

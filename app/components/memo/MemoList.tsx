@@ -1,14 +1,9 @@
 import { Folder, SquarePen } from 'lucide-react';
 
+import { MemoListItem } from '@/lib/definitions';
+
 import styles from '../memo/MemoList.module.scss';
 import button from '../ui/Button.module.scss';
-
-export type MemoListItem = {
-  id: number;
-  title: string;
-  preview: string;
-  date: string;
-};
 
 type MemoListProps = {
   memos?: MemoListItem[];

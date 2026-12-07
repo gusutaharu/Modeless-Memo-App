@@ -1,14 +1,10 @@
 import { Ellipsis, Folder, FolderPlusCorner } from 'lucide-react';
 
+import { SidebarFolder } from '@/lib/definitions';
+
 import Button from '../ui/Button.module.scss';
 import IconButton from '../ui/IconButton.module.scss';
 import styles from './Sidebar.module.scss';
-
-export type SidebarFolder = {
-  id: number;
-  name: string;
-  count: number;
-};
 
 type SidebarProps = {
   folders?: SidebarFolder[];
