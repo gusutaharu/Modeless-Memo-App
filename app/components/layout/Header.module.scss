@@ -1,0 +1,53 @@
+.desktopHeader {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  color: #4f378a;
+  border-bottom: 1px solid #fff;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 30px;
+  pointer-events: none;
+}
+
+.input {
+  height: 40px;
+  width: 480px;
+  margin: 0 20px;
+  padding: 0 40px;
+  border-radius: 25px;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 1px 1px 1px rgba(255, 255, 255, 0.75),
+    inset -1px -1px 1px rgba(255, 255, 255, 0.1);
+}
+
+.rightSide {
+  display: flex;
+  gap: 10px;
+}
+
+.mobileHeader {
+  width: 100%;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  color: #4f378a;
+}
+
+.backButton {
+  font-size: 12px;
+  font-weight: bold;
+}

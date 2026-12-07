@@ -1,0 +1,81 @@
+.sidebar {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #fff;
+  color: #4f378a;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.top {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  padding: 0 15px;
+}
+
+.folderNav {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.folder {
+  display: flex;
+  height: 50px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  cursor: pointer;
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+  }
+}
+
+.folderIcon {
+  position: relative;
+}
+
+.folderCount {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+}
+
+.folderName {
+  flex: 1;
+  margin: 0 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .sidebar {
+    margin: 85px 10px 10px;
+    padding: 50px 0;
+    border-radius: 25px;
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    box-shadow:
+      inset 2px 2px 2px rgba(255, 255, 255, 0.9),
+      inset -2px -2px 2px rgba(255, 255, 255, 0.5);
+  }
+
+  .top {
+    display: none;
+  }
+
+  .folder {
+    height: 80px;
+    margin: 0 20px;
+    border-bottom: 1px solid #fff;
+  }
+
+  .bottom {
+    display: none;
+  }
+}
