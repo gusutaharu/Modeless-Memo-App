@@ -9,12 +9,14 @@ type MobileHeaderProps = {
   activeStep: MobileStep;
   onBack: () => void;
   onCreateMemo: () => void;
+  onCreateFolder: () => void;
 };
 
 export function MobileHeader({
   activeStep,
   onBack,
   onCreateMemo,
+  onCreateFolder,
 }: MobileHeaderProps) {
   const canGoBack = activeStep !== 'folders';
   const isFoldersStep = activeStep === 'folders';
@@ -34,7 +36,7 @@ export function MobileHeader({
       </div>
       <div className={styles.rightSide}>
         {isFoldersStep && (
-          <button className={IconButton.button}>
+          <button className={IconButton.button} onClick={onCreateFolder}>
             <FolderPlusCorner />
           </button>
         )}

@@ -1,43 +1,57 @@
-import { Folder, SquarePen } from 'lucide-react';
+'use client';
+import { Ellipsis, Folder, SquarePen } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
-import { MemoListItem } from '@/lib/definitions';
+import { MemoRecord } from '@/lib/db';
 
 import styles from '../memo/MemoList.module.scss';
 import button from '../ui/Button.module.scss';
+import iconButton from '../ui/IconButton.module.scss';
 
 type MemoListProps = {
-  memos?: MemoListItem[];
-  onSelectMemo?: (id: number) => void;
+  folderName: string;
+  memos: MemoRecord[];
+  selectedMemoId: string | null;
+  onSelectMemo?: (id: string) => void;
+  onCreateMemo?: () => void;
+  onDeleteMemo?: (id: string) => void;
 };
 
-const SELECTED = {
-  id: 1,
-  title: '今月のタスク',
-  memoCount: 12,
-};
+export function MemoList({
+  folderName,
+  memos,
+  selectedMemoId,
+  onSelectMemo,
+  onCreateMemo,
+  onDeleteMemo,
+}: MemoListProps) {
+  const [openMenuMemoId, setOpenMenuMemoId] = useState<string | null>(null);
 
-const DEFAULT_MEMOS: MemoListItem[] = [
-  {
-    id: 1,
-    title: '12/2のタスク',
-    preview: '選択したメモの内容を表示',
-    date: '2026年11月30日',
-  },
-  {
-    id: 2,
-    title: '週次ミーティングメモ',
-    preview: 'モバイル時の3ペイン切り替えとヘッダー配置の確認',
-    date: '2026年12月2日',
-  },
-  {
-    id: 3,
-    title: '買い物リスト',
-    preview: '牛乳、パン、コーヒー豆',
-    date: '2026年12月4日',
-  },
-];
+  useEffect(() => {
+    if (!openMenuMemoId) return;
 
-export function MemoList({ onSelectMemo }: MemoListProps) {
+    const handleClose = () => setOpenMenuMemoId(null);
+    window.addEventListener('click', handleClose);
+    return () => window.removeEventListener('click', handleClose);
+  }, [openMenuMemoId]);
+
+  const handleToggleMenu = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    memoId: string,
+  ) => {
+    e.stopPropagation();
+    setOpenMenuMemoId((prev) => (prev === memoId ? null : memoId));
+  };
+
+  const handleDeleteClick = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    memoId: string,
+  ) => {
+    e.stopPropagation();
+    setOpenMenuMemoId(null);
+    onDeleteMemo?.(memoId);
+  };
+
   return (
     <div className={styles.container}>
       <div className={styles.top}>
@@ -45,30 +59,61 @@ export function MemoList({ onSelectMemo }: MemoListProps) {
           <Folder />
         </div>
         <div>
-          <p className={styles.folderTitle}>{SELECTED.title}</p>
+          <p className={styles.folderTitle}>{folderName}</p>
           <p className={styles.memoCount}>
-            <span>{SELECTED.memoCount}</span>件のメモ
+            <span>{memos.length}</span>件のメモ
           </p>
         </div>
       </div>
       <div className={styles.memoList}>
-        <ul>
-          {DEFAULT_MEMOS.map((memo) => {
-            return (
-              <li
-                key={memo.id}
-                className={styles.memo}
-                onClick={() => onSelectMemo?.(memo.id)}
-              >
-                <p className={styles.memoTitle}>{memo.title}</p>
-                <span className={styles.createdat}>{memo.date}</span>
-              </li>
-            );
-          })}
-        </ul>
+        {memos.length === 0 ? (
+          <p className={styles.emptyMemo}>メモがありません。</p>
+        ) : (
+          <ul>
+            {memos.map((memo) => {
+              const isSelected = memo.id === selectedMemoId;
+              const isMenuOpen = memo.id === openMenuMemoId;
+              return (
+                <li
+                  key={memo.id}
+                  className={styles.memo}
+                  data-selected={isSelected}
+                  onClick={() => onSelectMemo?.(memo.id)}
+                >
+                  <p className={styles.memoTitle}>{memo.title}</p>
+                  <div className={styles.memoBottom}>
+                    <span className={styles.createdat}>{memo.updatedAt}</span>
+                    <button
+                      className={`${iconButton.button} ${iconButton.sm} `}
+                      aria-expanded={isMenuOpen}
+                      onClick={(e) => handleToggleMenu(e, memo.id)}
+                    >
+                      <Ellipsis size={12} />
+                    </button>
+                    {isMenuOpen && (
+                      <div
+                        className={styles.memoMenu}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          className={styles.memoMenuButton}
+                          type="button"
+                          role="menuitem"
+                          onClick={(e) => handleDeleteClick(e, memo.id)}
+                        >
+                          削除
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
       <div className={styles.bottom}>
-        <button className={button.button}>
+        <button className={button.button} onClick={onCreateMemo}>
           <SquarePen />
           メモを新規作成
         </button>

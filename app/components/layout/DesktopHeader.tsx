@@ -6,11 +6,13 @@ import styles from './Header.module.scss';
 type DeskTopHeaderProps = {
   isSidebarOpen: boolean;
   onToggleSidebar: () => void;
+  onCreateMemo: () => void;
 };
 
 export function DesktopHeader({
   isSidebarOpen,
   onToggleSidebar,
+  onCreateMemo,
 }: DeskTopHeaderProps) {
   return (
     <header className={styles.desktopHeader}>
@@ -26,7 +28,7 @@ export function DesktopHeader({
         <input className={styles.input} placeholder="検索" />
       </div>
       <div className={styles.rightSide}>
-        <button className={IconButton.button}>
+        <button className={IconButton.button} onClick={onCreateMemo}>
           <SquarePen />
         </button>
         <button className={IconButton.button}>

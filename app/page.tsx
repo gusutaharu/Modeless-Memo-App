@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { useMemoState } from '@/hooks/useMemoState';
 import { MobileStep } from '@/lib/definitions';
 
 import { Applayout } from './components/layout/AppLayout';
@@ -12,6 +13,24 @@ import { MemoEditor } from './components/memo/MemoEditor';
 import { MemoList } from './components/memo/MemoList';
 
 export default function Home() {
+  const {
+    folders,
+    folderCounts,
+    selectedFolderId,
+    memos,
+    setSelectedFolderId,
+    selectedMemo,
+    selectedMemoId,
+    setSelectedMemoId,
+    handleCreateFolder,
+    handleCreateMemo,
+    handleUpdateMemo,
+    handleDeleteMemo,
+    handleDeleteFolder,
+    handleRenameFolder,
+  } = useMemoState();
+  const selectedFolder =
+    folders.find((folder) => folder.id === selectedFolderId) ?? null;
   const [activeStep, setActiveStep] = useState<MobileStep>('folders');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
 
@@ -19,11 +38,19 @@ export default function Home() {
     setIsSidebarOpen(!isSidebarOpen);
   };
 
-  const handleSelectFolder = () => {
+  const handleSelectFolder = (folderId: string) => {
+    setSelectedFolderId(folderId);
+    setSelectedMemoId(null);
     setActiveStep('list');
   };
 
-  const handleOpenEditor = () => {
+  const handleOpenEditor = (memoId: string) => {
+    setSelectedMemoId(memoId);
+    setActiveStep('editor');
+  };
+
+  const handleCreateMemoAndOpenEditor = async () => {
+    await handleCreateMemo();
     setActiveStep('editor');
   };
 
@@ -38,22 +65,49 @@ export default function Home() {
     <Applayout
       activeStep={activeStep}
       isSidebarOpen={isSidebarOpen}
-      sidebar={<Sidebar onSelectFolder={handleSelectFolder} />}
+      sidebar={
+        <Sidebar
+          folders={folders}
+          folderCounts={folderCounts}
+          selectedFolderId={selectedFolderId}
+          onSelectFolder={handleSelectFolder}
+          onCreateFolder={handleCreateFolder}
+          onDeleteFolder={(id) => {
+            void handleDeleteFolder(id);
+          }}
+          onRenameFolder={(id, nextName) => {
+            void handleRenameFolder(id, nextName);
+          }}
+        />
+      }
       desktopHeader={
         <DesktopHeader
           isSidebarOpen={isSidebarOpen}
           onToggleSidebar={handleSidebarToggle}
+          onCreateMemo={handleCreateMemo}
         />
       }
       mobileHeader={
         <MobileHeader
           activeStep={activeStep}
           onBack={handleBack}
-          onCreateMemo={handleOpenEditor}
+          onCreateMemo={handleCreateMemoAndOpenEditor}
+          onCreateFolder={handleCreateFolder}
         />
       }
-      memoList={<MemoList onSelectMemo={handleOpenEditor} />}
-      memoEditor={<MemoEditor />}
+      memoList={
+        <MemoList
+          folderName={selectedFolder?.name ?? ''}
+          memos={memos}
+          selectedMemoId={selectedMemoId}
+          onSelectMemo={handleOpenEditor}
+          onCreateMemo={handleCreateMemoAndOpenEditor}
+          onDeleteMemo={(id) => {
+            void handleDeleteMemo(id);
+          }}
+        />
+      }
+      memoEditor={<MemoEditor memo={selectedMemo} onSave={handleUpdateMemo} />}
     />
   );
 }
