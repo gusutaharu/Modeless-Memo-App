@@ -8,6 +8,7 @@ import {
   createFolder,
   createMemo,
   getActiveFolders,
+  getAllActiveMemos,
   getMemosByFolderId,
   seedMockDataIfEmpty,
   softDeleteFolder,
@@ -50,14 +51,25 @@ export function useMemoState() {
   const memos = useLiveQuery(
     async () => {
       if (!selectedFolderId) return [];
+      if (selectedFolderId === 'all') {
+        return getAllActiveMemos();
+      }
       return getMemosByFolderId(selectedFolderId);
     },
     [selectedFolderId],
     [],
   );
 
+  const allMemoCount =
+    useLiveQuery(async () => {
+      const all = await db.memos.toArray();
+      return all.filter((memo) => memo.deletedAt === null).length;
+    }, []) ?? 0;
+
   const selectedMemo =
     memos.find((memo) => memo.id === selectedMemoId) ?? memos[0] ?? null;
+
+  const effectiveSelectedMemoId = selectedMemo?.id ?? null;
 
   const handleCreateMemo = async () => {
     if (!selectedFolderId) return;
@@ -98,13 +110,14 @@ export function useMemoState() {
   };
 
   return {
+    allMemoCount,
     folders,
     folderCounts,
     selectedFolderId,
     setSelectedFolderId,
     memos,
     selectedMemo,
-    selectedMemoId,
+    selectedMemoId: effectiveSelectedMemoId,
     setSelectedMemoId,
     handleCreateFolder,
     handleCreateMemo,

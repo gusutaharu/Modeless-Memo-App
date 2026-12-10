@@ -154,3 +154,10 @@ export async function updateFolder(id: string, name: string): Promise<void> {
     updatedAt: nowIso(),
   });
 }
+
+export async function getAllActiveMemos(): Promise<MemoRecord[]> {
+  const all = await db.memos.toArray();
+  return all
+    .filter((memo) => memo.deletedAt === null)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}

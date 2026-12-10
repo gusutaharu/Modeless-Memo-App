@@ -14,6 +14,7 @@ import { MemoList } from './components/memo/MemoList';
 
 export default function Home() {
   const {
+    allMemoCount,
     folders,
     folderCounts,
     selectedFolderId,
@@ -29,8 +30,11 @@ export default function Home() {
     handleDeleteFolder,
     handleRenameFolder,
   } = useMemoState();
+
   const selectedFolder =
     folders.find((folder) => folder.id === selectedFolderId) ?? null;
+  const folderName =
+    selectedFolderId === 'all' ? 'すべてのメモ' : (selectedFolder?.name ?? '');
   const [activeStep, setActiveStep] = useState<MobileStep>('folders');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
 
@@ -67,6 +71,7 @@ export default function Home() {
       isSidebarOpen={isSidebarOpen}
       sidebar={
         <Sidebar
+          allMemoCount={allMemoCount}
           folders={folders}
           folderCounts={folderCounts}
           selectedFolderId={selectedFolderId}
@@ -97,7 +102,7 @@ export default function Home() {
       }
       memoList={
         <MemoList
-          folderName={selectedFolder?.name ?? ''}
+          folderName={folderName}
           memos={memos}
           selectedMemoId={selectedMemoId}
           onSelectMemo={handleOpenEditor}

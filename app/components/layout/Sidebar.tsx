@@ -12,6 +12,7 @@ import styles from './Sidebar.module.scss';
 type SidebarProps = {
   folders: FolderRecord[];
   folderCounts: Record<string, number>;
+  allMemoCount?: number;
   selectedFolderId?: string | null;
   onSelectFolder?: (id: string) => void;
   onCreateFolder?: () => void;
@@ -25,6 +26,7 @@ function formatCount(count: number | undefined | null, max = 99): string {
 }
 
 export function Sidebar({
+  allMemoCount,
   folders,
   folderCounts,
   selectedFolderId,
@@ -36,6 +38,7 @@ export function Sidebar({
   const [openMenuFolderId, setOpenMenuFolderId] = useState<string | null>(null);
   const [renamingFolderId, setRenamingFolderId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
+  const isAllSelected = selectedFolderId === 'all';
 
   useEffect(() => {
     if (!openMenuFolderId) return;
@@ -105,6 +108,17 @@ export function Sidebar({
       </div>
       <nav className={styles.folderNav}>
         <ul>
+          <li
+            className={styles.folder}
+            data-selected={isAllSelected}
+            onClick={() => onSelectFolder?.('all')}
+          >
+            <span className={styles.folderIcon}>
+              <Folder size={32} />
+              <span className={styles.folderCount}>{allMemoCount}</span>
+            </span>
+            <p className={styles.folderName}>すべてのメモ</p>
+          </li>
           {folders.map((folder) => {
             const isSelected = folder.id === selectedFolderId;
             const isMenuOpen = folder.id === openMenuFolderId;
