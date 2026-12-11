@@ -3,6 +3,7 @@
 import { Ellipsis, Folder, FolderPlusCorner } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+import { ALL_MEMOS_ID } from '@/hooks/useMemoState';
 import { FolderRecord } from '@/lib/db';
 
 import Button from '../ui/Button.module.scss';
@@ -10,7 +11,8 @@ import IconButton from '../ui/IconButton.module.scss';
 import styles from './Sidebar.module.scss';
 
 type SidebarProps = {
-  folders: FolderRecord[];
+  defaultMemoFolder?: FolderRecord | null;
+  customFolders: FolderRecord[];
   folderCounts: Record<string, number>;
   allMemoCount?: number;
   selectedFolderId?: string | null;
@@ -26,8 +28,9 @@ function formatCount(count: number | undefined | null, max = 99): string {
 }
 
 export function Sidebar({
+  defaultMemoFolder = null,
+  customFolders,
   allMemoCount,
-  folders,
   folderCounts,
   selectedFolderId,
   onSelectFolder,
@@ -38,7 +41,6 @@ export function Sidebar({
   const [openMenuFolderId, setOpenMenuFolderId] = useState<string | null>(null);
   const [renamingFolderId, setRenamingFolderId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
-  const isAllSelected = selectedFolderId === 'all';
 
   useEffect(() => {
     if (!openMenuFolderId) return;
@@ -99,6 +101,10 @@ export function Sidebar({
     onDeleteFolder?.(folderId);
   };
 
+  const isAllSelected = selectedFolderId === ALL_MEMOS_ID;
+  const isDefaultMemoSelected =
+    Boolean(defaultMemoFolder) && selectedFolderId === defaultMemoFolder?.id;
+
   return (
     <div className={styles.sidebar}>
       <div className={styles.top}>
@@ -119,7 +125,22 @@ export function Sidebar({
             </span>
             <p className={styles.folderName}>すべてのメモ</p>
           </li>
-          {folders.map((folder) => {
+          {defaultMemoFolder && (
+            <li
+              className={styles.folder}
+              data-selected={isDefaultMemoSelected}
+              onClick={() => onSelectFolder?.(defaultMemoFolder.id)}
+            >
+              <span className={styles.folderIcon}>
+                <Folder size={32} />
+                <span className={styles.folderCount}>
+                  {folderCounts[defaultMemoFolder.id] ?? 0}
+                </span>
+              </span>
+              <p className={styles.folderName}>{defaultMemoFolder.name}</p>
+            </li>
+          )}
+          {customFolders.map((folder) => {
             const isSelected = folder.id === selectedFolderId;
             const isMenuOpen = folder.id === openMenuFolderId;
             const isRenaming = folder.id === renamingFolderId;

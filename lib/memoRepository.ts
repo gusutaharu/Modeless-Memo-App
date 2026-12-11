@@ -31,12 +31,17 @@ export async function seedMockDataIfEmpty(): Promise<FolderRecord[]> {
   }
 
   const now = nowIso();
-  const inboxId = crypto.randomUUID();
+  const defaultMemoFolder: FolderRecord = {
+    id: DEFAULT_MEMO_FOLDER_ID,
+    name: DEFAULT_MEMO_FOLDER_NAME,
+    updatedAt: now,
+    deletedAt: null,
+  };
   const workId = crypto.randomUUID();
   const lifeId = crypto.randomUUID();
 
   const mockFolders: FolderRecord[] = [
-    { id: inboxId, name: 'すべてのメモ', updatedAt: now, deletedAt: null },
+    defaultMemoFolder,
     { id: workId, name: '仕事・タスク', updatedAt: now, deletedAt: null },
     { id: lifeId, name: '買い物・生活', updatedAt: now, deletedAt: null },
   ];
@@ -44,7 +49,7 @@ export async function seedMockDataIfEmpty(): Promise<FolderRecord[]> {
   const mockMemos: MemoRecord[] = [
     {
       id: crypto.randomUUID(),
-      folderId: inboxId,
+      folderId: defaultMemoFolder.id,
       title: 'Dexie.js 動作確認メモ',
       content: 'ブラウザをリロードしてもこの内容が残っていれば成功です。',
       updatedAt: now,
@@ -131,6 +136,7 @@ export async function softDeleteMemo(id: string): Promise<void> {
 }
 
 export async function softDeleteFolder(folderId: string): Promise<void> {
+  if (isProtectedFolder(folderId)) return;
   const now = nowIso();
   await db.transaction('rw', db.folders, db.memos, async () => {
     await db.folders.update(folderId, {
@@ -146,6 +152,7 @@ export async function softDeleteFolder(folderId: string): Promise<void> {
 }
 
 export async function updateFolder(id: string, name: string): Promise<void> {
+  if (isProtectedFolder(id)) return;
   const trimmed = name.trim();
   if (!trimmed) return;
 
@@ -160,4 +167,47 @@ export async function getAllActiveMemos(): Promise<MemoRecord[]> {
   return all
     .filter((memo) => memo.deletedAt === null)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+export const ALL_MEMOS_ID = 'all';
+export const DEFAULT_MEMO_FOLDER_ID = 'folder-memo';
+export const DEFAULT_MEMO_FOLDER_NAME = 'メモ';
+
+export function isProtectedFolder(folderId: string): boolean {
+  return folderId === ALL_MEMOS_ID || folderId === DEFAULT_MEMO_FOLDER_ID;
+}
+
+export async function ensureDefaultMemoFolder(): Promise<FolderRecord> {
+  const existing = await db.folders.get(DEFAULT_MEMO_FOLDER_ID);
+  const now = nowIso();
+
+  if (existing) {
+    if (
+      existing.deletedAt !== null ||
+      existing.name !== DEFAULT_MEMO_FOLDER_NAME
+    ) {
+      await db.folders.update(DEFAULT_MEMO_FOLDER_ID, {
+        name: DEFAULT_MEMO_FOLDER_NAME,
+        deletedAt: null,
+        updatedAt: now,
+      });
+      return {
+        ...existing,
+        name: DEFAULT_MEMO_FOLDER_NAME,
+        deletedAt: null,
+        updatedAt: now,
+      };
+    }
+    return existing;
+  }
+
+  const folder: FolderRecord = {
+    id: DEFAULT_MEMO_FOLDER_ID,
+    name: DEFAULT_MEMO_FOLDER_NAME,
+    updatedAt: now,
+    deletedAt: null,
+  };
+
+  await db.folders.put(folder);
+  return folder;
 }

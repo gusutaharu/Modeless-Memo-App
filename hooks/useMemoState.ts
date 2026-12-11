@@ -7,6 +7,8 @@ import { db, MemoRecord } from '../lib/db';
 import {
   createFolder,
   createMemo,
+  DEFAULT_MEMO_FOLDER_ID,
+  ensureDefaultMemoFolder,
   getActiveFolders,
   getAllActiveMemos,
   getMemosByFolderId,
@@ -17,6 +19,8 @@ import {
   updateMemo,
 } from '../lib/memoRepository';
 
+export const ALL_MEMOS_ID = 'all';
+
 export function useMemoState() {
   const [requestedFolderId, setSelectedFolderId] = useState<string | null>(
     null,
@@ -24,10 +28,20 @@ export function useMemoState() {
   const [selectedMemoId, setSelectedMemoId] = useState<string | null>(null);
 
   useEffect(() => {
-    void seedMockDataIfEmpty();
+    void (async () => {
+      await seedMockDataIfEmpty();
+      await ensureDefaultMemoFolder();
+    })();
   }, []);
 
   const folders = useLiveQuery(() => getActiveFolders(), [], []);
+
+  const defaultMemoFolder =
+    folders.find((folder) => folder.id === DEFAULT_MEMO_FOLDER_ID) ?? null;
+
+  const customFolders = folders.filter(
+    (folder) => folder.id !== DEFAULT_MEMO_FOLDER_ID,
+  );
 
   const activeMemos = useLiveQuery(
     async () => {
@@ -38,6 +52,8 @@ export function useMemoState() {
     [],
   );
 
+  const allMemoCount = activeMemos.length;
+
   const folderCounts = activeMemos.reduce<Record<string, number>>(
     (acc, memo) => {
       acc[memo.folderId] = (acc[memo.folderId] ?? 0) + 1;
@@ -46,12 +62,12 @@ export function useMemoState() {
     {},
   );
 
-  const selectedFolderId = requestedFolderId ?? folders[0]?.id ?? null;
+  const selectedFolderId = requestedFolderId ?? ALL_MEMOS_ID;
 
   const memos = useLiveQuery(
     async () => {
       if (!selectedFolderId) return [];
-      if (selectedFolderId === 'all') {
+      if (selectedFolderId === ALL_MEMOS_ID) {
         return getAllActiveMemos();
       }
       return getMemosByFolderId(selectedFolderId);
@@ -60,20 +76,20 @@ export function useMemoState() {
     [],
   );
 
-  const allMemoCount =
-    useLiveQuery(async () => {
-      const all = await db.memos.toArray();
-      return all.filter((memo) => memo.deletedAt === null).length;
-    }, []) ?? 0;
-
   const selectedMemo =
     memos.find((memo) => memo.id === selectedMemoId) ?? memos[0] ?? null;
 
   const effectiveSelectedMemoId = selectedMemo?.id ?? null;
 
   const handleCreateMemo = async () => {
-    if (!selectedFolderId) return;
-    const created = await createMemo(selectedFolderId, '新しいメモ', '');
+    const targetFolderId =
+      selectedFolderId === ALL_MEMOS_ID
+        ? (await ensureDefaultMemoFolder()).id
+        : selectedFolderId;
+
+    if (!targetFolderId) return;
+
+    const created = await createMemo(targetFolderId, '新しいメモ', '');
     setSelectedMemoId(created.id);
   };
 
@@ -112,6 +128,8 @@ export function useMemoState() {
   return {
     allMemoCount,
     folders,
+    defaultMemoFolder,
+    customFolders,
     folderCounts,
     selectedFolderId,
     setSelectedFolderId,

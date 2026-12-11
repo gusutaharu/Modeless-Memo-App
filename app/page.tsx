@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { useMemoState } from '@/hooks/useMemoState';
+import { ALL_MEMOS_ID, useMemoState } from '@/hooks/useMemoState';
 import { MobileStep } from '@/lib/definitions';
 
 import { Applayout } from './components/layout/AppLayout';
@@ -15,6 +15,8 @@ import { MemoList } from './components/memo/MemoList';
 export default function Home() {
   const {
     allMemoCount,
+    defaultMemoFolder,
+    customFolders,
     folders,
     folderCounts,
     selectedFolderId,
@@ -32,9 +34,15 @@ export default function Home() {
   } = useMemoState();
 
   const selectedFolder =
-    folders.find((folder) => folder.id === selectedFolderId) ?? null;
+    selectedFolderId === ALL_MEMOS_ID
+      ? null
+      : (folders.find((folder) => folder.id === selectedFolderId) ?? null);
+
   const folderName =
-    selectedFolderId === 'all' ? 'すべてのメモ' : (selectedFolder?.name ?? '');
+    selectedFolderId === ALL_MEMOS_ID
+      ? 'すべてのメモ'
+      : (selectedFolder?.name ?? '');
+
   const [activeStep, setActiveStep] = useState<MobileStep>('folders');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
 
@@ -71,8 +79,9 @@ export default function Home() {
       isSidebarOpen={isSidebarOpen}
       sidebar={
         <Sidebar
+          defaultMemoFolder={defaultMemoFolder}
+          customFolders={customFolders}
           allMemoCount={allMemoCount}
-          folders={folders}
           folderCounts={folderCounts}
           selectedFolderId={selectedFolderId}
           onSelectFolder={handleSelectFolder}
