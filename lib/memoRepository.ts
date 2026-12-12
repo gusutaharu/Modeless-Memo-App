@@ -6,7 +6,7 @@ export async function getActiveFolders(): Promise<FolderRecord[]> {
   const rows = await db.folders.toArray();
   return rows
     .filter((folder) => folder.deletedAt === null)
-    .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
+    .sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
 }
 
 export async function createFolder(name: string): Promise<FolderRecord> {
@@ -14,6 +14,7 @@ export async function createFolder(name: string): Promise<FolderRecord> {
   const folder: FolderRecord = {
     id: crypto.randomUUID(),
     name: name.trim() || '無題のフォルダ',
+    createdAt: now,
     updatedAt: now,
     deletedAt: null,
   };
@@ -31,9 +32,14 @@ export async function seedMockDataIfEmpty(): Promise<FolderRecord[]> {
   }
 
   const now = nowIso();
+  const t0 = nowIso();
+  const t1 = new Date(Date.now() + 1).toISOString();
+  const t2 = new Date(Date.now() + 2).toISOString();
+
   const defaultMemoFolder: FolderRecord = {
     id: DEFAULT_MEMO_FOLDER_ID,
     name: DEFAULT_MEMO_FOLDER_NAME,
+    createdAt: t0,
     updatedAt: now,
     deletedAt: null,
   };
@@ -42,8 +48,20 @@ export async function seedMockDataIfEmpty(): Promise<FolderRecord[]> {
 
   const mockFolders: FolderRecord[] = [
     defaultMemoFolder,
-    { id: workId, name: '仕事・タスク', updatedAt: now, deletedAt: null },
-    { id: lifeId, name: '買い物・生活', updatedAt: now, deletedAt: null },
+    {
+      id: workId,
+      name: '仕事・タスク',
+      createdAt: t1,
+      updatedAt: now,
+      deletedAt: null,
+    },
+    {
+      id: lifeId,
+      name: '買い物・生活',
+      createdAt: t2,
+      updatedAt: now,
+      deletedAt: null,
+    },
   ];
 
   const mockMemos: MemoRecord[] = [
@@ -182,18 +200,22 @@ export async function ensureDefaultMemoFolder(): Promise<FolderRecord> {
   const now = nowIso();
 
   if (existing) {
+    const safeCreatedAt = existing.createdAt || existing.updatedAt || now;
     if (
       existing.deletedAt !== null ||
-      existing.name !== DEFAULT_MEMO_FOLDER_NAME
+      existing.name !== DEFAULT_MEMO_FOLDER_NAME ||
+      !existing.createdAt
     ) {
       await db.folders.update(DEFAULT_MEMO_FOLDER_ID, {
         name: DEFAULT_MEMO_FOLDER_NAME,
+        createdAt: safeCreatedAt,
         deletedAt: null,
         updatedAt: now,
       });
       return {
         ...existing,
         name: DEFAULT_MEMO_FOLDER_NAME,
+        createdAt: safeCreatedAt,
         deletedAt: null,
         updatedAt: now,
       };
@@ -204,6 +226,7 @@ export async function ensureDefaultMemoFolder(): Promise<FolderRecord> {
   const folder: FolderRecord = {
     id: DEFAULT_MEMO_FOLDER_ID,
     name: DEFAULT_MEMO_FOLDER_NAME,
+    createdAt: now,
     updatedAt: now,
     deletedAt: null,
   };

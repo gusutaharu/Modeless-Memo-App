@@ -3,6 +3,7 @@ import Dexie, { type Table } from 'dexie';
 export type FolderRecord = {
   id: string;
   name: string;
+  createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
 };
