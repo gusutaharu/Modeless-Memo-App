@@ -58,7 +58,7 @@ export function MemoList({
         <div>
           <Folder />
         </div>
-        <div>
+        <div className={styles.rightSide}>
           <p className={styles.folderTitle}>{folderName}</p>
           <p className={styles.memoCount}>
             <span>{memos.length}</span>件のメモ

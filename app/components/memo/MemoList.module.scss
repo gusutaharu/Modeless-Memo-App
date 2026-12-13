@@ -14,8 +14,15 @@
   align-items: center;
 }
 
+.rightSide {
+  min-width: 0;
+}
+
 .folderTitle {
   font-size: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .memoCount {
