@@ -2,7 +2,7 @@
 import { Ellipsis, Folder, SquarePen } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { MemoRecord } from '@/lib/db';
+import { FolderRecord, MemoRecord } from '@/lib/db';
 
 import styles from '../memo/MemoList.module.scss';
 import button from '../ui/Button.module.scss';
@@ -11,36 +11,64 @@ import iconButton from '../ui/IconButton.module.scss';
 type MemoListProps = {
   folderName: string;
   memos: MemoRecord[];
+  folders?: FolderRecord[];
   selectedMemoId: string | null;
   onSelectMemo?: (id: string) => void;
   onCreateMemo?: () => void;
   onDeleteMemo?: (id: string) => void;
+  onMoveMemo?: (memoId: string, targetFolderId: string) => void;
 };
 
 export function MemoList({
   folderName,
   memos,
+  folders = [],
   selectedMemoId,
   onSelectMemo,
   onCreateMemo,
   onDeleteMemo,
+  onMoveMemo,
 }: MemoListProps) {
   const [openMenuMemoId, setOpenMenuMemoId] = useState<string | null>(null);
+  const [movingMemoId, setMovingMemoId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!openMenuMemoId) return;
+    if (!openMenuMemoId && !movingMemoId) return;
 
-    const handleClose = () => setOpenMenuMemoId(null);
+    const handleClose = () => {
+      setOpenMenuMemoId(null);
+      setMovingMemoId(null);
+    };
     window.addEventListener('click', handleClose);
     return () => window.removeEventListener('click', handleClose);
-  }, [openMenuMemoId]);
+  }, [openMenuMemoId, movingMemoId]);
 
   const handleToggleMenu = (
     e: React.MouseEvent<HTMLButtonElement>,
     memoId: string,
   ) => {
     e.stopPropagation();
+    setMovingMemoId(null);
     setOpenMenuMemoId((prev) => (prev === memoId ? null : memoId));
+  };
+
+  const handleOpenMovePicker = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    memoId: string,
+  ) => {
+    e.stopPropagation();
+    setOpenMenuMemoId(null);
+    setMovingMemoId(memoId);
+  };
+
+  const handleSelectTargetFolder = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    memoId: string,
+    targetFolderId: string,
+  ) => {
+    e.stopPropagation();
+    setMovingMemoId(null);
+    onMoveMemo?.(memoId, targetFolderId);
   };
 
   const handleDeleteClick = (
@@ -49,6 +77,7 @@ export function MemoList({
   ) => {
     e.stopPropagation();
     setOpenMenuMemoId(null);
+    setMovingMemoId(null);
     onDeleteMemo?.(memoId);
   };
 
@@ -73,6 +102,11 @@ export function MemoList({
             {memos.map((memo) => {
               const isSelected = memo.id === selectedMemoId;
               const isMenuOpen = memo.id === openMenuMemoId;
+              const isMoving = memo.id === movingMemoId;
+              const movableFolders = folders.filter(
+                (folder) => folder.id !== memo.folderId,
+              );
+
               return (
                 <li
                   key={memo.id}
@@ -84,12 +118,14 @@ export function MemoList({
                   <div className={styles.memoBottom}>
                     <span className={styles.createdat}>{memo.updatedAt}</span>
                     <button
-                      className={`${iconButton.button} ${iconButton.sm} `}
-                      aria-expanded={isMenuOpen}
+                      type="button"
+                      className={`${iconButton.button} ${iconButton.sm}`}
+                      aria-expanded={isMenuOpen || isMoving}
                       onClick={(e) => handleToggleMenu(e, memo.id)}
                     >
                       <Ellipsis size={12} />
                     </button>
+
                     {isMenuOpen && (
                       <div
                         className={styles.memoMenu}
@@ -98,11 +134,42 @@ export function MemoList({
                         <button
                           className={styles.memoMenuButton}
                           type="button"
-                          role="menuitem"
+                          onClick={(e) => handleOpenMovePicker(e, memo.id)}
+                        >
+                          移動
+                        </button>
+                        <button
+                          className={styles.memoMenuButton}
+                          type="button"
                           onClick={(e) => handleDeleteClick(e, memo.id)}
                         >
                           削除
                         </button>
+                      </div>
+                    )}
+                    {isMoving && (
+                      <div
+                        className={styles.memoMenu}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {movableFolders.length === 0 ? (
+                          <span className={styles.memoMenuButton}>
+                            移動先フォルダがありません
+                          </span>
+                        ) : (
+                          movableFolders.map((folder) => (
+                            <button
+                              key={folder.id}
+                              className={styles.memoMenuButton}
+                              type="button"
+                              onClick={(e) =>
+                                handleSelectTargetFolder(e, memo.id, folder.id)
+                              }
+                            >
+                              {folder.name}
+                            </button>
+                          ))
+                        )}
                       </div>
                     )}
                   </div>

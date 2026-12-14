@@ -234,3 +234,16 @@ export async function ensureDefaultMemoFolder(): Promise<FolderRecord> {
   await db.folders.put(folder);
   return folder;
 }
+
+export async function moveMemo(
+  memoId: string,
+  targetFolderId: string,
+): Promise<void> {
+  const target = await db.memos.get(memoId);
+  if (!target || target.folderId === targetFolderId) return;
+
+  await db.memos.update(memoId, {
+    folderId: targetFolderId,
+    updatedAt: nowIso(),
+  });
+}

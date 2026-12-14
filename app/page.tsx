@@ -31,6 +31,7 @@ export default function Home() {
     handleDeleteMemo,
     handleDeleteFolder,
     handleRenameFolder,
+    handleMoveMemo,
   } = useMemoState();
 
   const selectedFolder =
@@ -113,11 +114,15 @@ export default function Home() {
         <MemoList
           folderName={folderName}
           memos={memos}
+          folders={folders}
           selectedMemoId={selectedMemoId}
           onSelectMemo={handleOpenEditor}
           onCreateMemo={handleCreateMemoAndOpenEditor}
           onDeleteMemo={(id) => {
             void handleDeleteMemo(id);
+          }}
+          onMoveMemo={(memoId, targetFolderId) => {
+            void handleMoveMemo(memoId, targetFolderId);
           }}
         />
       }

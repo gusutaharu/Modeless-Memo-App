@@ -12,6 +12,7 @@ import {
   getActiveFolders,
   getAllActiveMemos,
   getMemosByFolderId,
+  moveMemo,
   seedMockDataIfEmpty,
   softDeleteFolder,
   softDeleteMemo,
@@ -125,6 +126,11 @@ export function useMemoState() {
     await updateFolder(folderId, nextName);
   };
 
+  const handleMoveMemo = async (memoId: string, targetFolderId: string) => {
+    await moveMemo(memoId, targetFolderId);
+    setSelectedMemoId(null);
+  };
+
   return {
     allMemoCount,
     folders,
@@ -143,5 +149,6 @@ export function useMemoState() {
     handleDeleteMemo,
     handleDeleteFolder,
     handleRenameFolder,
+    handleMoveMemo,
   };
 }
