@@ -71,7 +71,15 @@ function MemoEditorForm({
 
   return (
     <div className={styles.container}>
-      <p className={styles.date}>{memo?.updatedAt}</p>
+      <p className={styles.date}>
+        {new Date(memo?.updatedAt).toLocaleString('ja-jp', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+        })}
+      </p>
 
       <div className={styles.editArea}>
         <textarea

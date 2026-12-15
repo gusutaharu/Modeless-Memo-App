@@ -116,7 +116,15 @@ export function MemoList({
                 >
                   <p className={styles.memoTitle}>{memo.title}</p>
                   <div className={styles.memoBottom}>
-                    <span className={styles.createdat}>{memo.updatedAt}</span>
+                    <span className={styles.createdat}>
+                      {new Date(memo.updatedAt).toLocaleString('ja-JP', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
                     <button
                       type="button"
                       className={`${iconButton.button} ${iconButton.sm}`}
