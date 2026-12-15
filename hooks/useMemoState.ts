@@ -109,7 +109,7 @@ export function useMemoState() {
 
   const handleDeleteMemo = async (id: string) => {
     await softDeleteMemo(id);
-    if (selectedMemoId === id || selectedMemoId === id) {
+    if (selectedMemoId === id) {
       setSelectedMemoId(null);
     }
   };
