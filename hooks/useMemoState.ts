@@ -1,7 +1,7 @@
 'use client';
 
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { db, MemoRecord } from '../lib/db';
 import {
@@ -27,6 +27,10 @@ export function useMemoState() {
     null,
   );
   const [selectedMemoId, setSelectedMemoId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [folderBeforeSearch, setFolderBeforSearch] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     void (async () => {
@@ -131,6 +135,51 @@ export function useMemoState() {
     setSelectedMemoId(null);
   };
 
+  const handleSearchChange = useCallback(
+    (nextQuery: string) => {
+      const prevTrimmed = searchQuery.trim();
+      const nextTrimmed = nextQuery.trim();
+
+      setSearchQuery(nextQuery);
+
+      if (prevTrimmed === '' && nextTrimmed !== '') {
+        if (selectedFolderId !== ALL_MEMOS_ID && folderBeforeSearch === null) {
+          setFolderBeforSearch(selectedFolderId);
+        }
+        setSelectedFolderId(ALL_MEMOS_ID);
+        return;
+      }
+      if (prevTrimmed !== '' && nextTrimmed === '') {
+        if (folderBeforeSearch !== null) {
+          setSelectedFolderId(folderBeforeSearch);
+          setFolderBeforSearch(null);
+        }
+      }
+    },
+    [searchQuery, selectedFolderId, folderBeforeSearch, setSelectedFolderId],
+  );
+
+  const handleClearSearch = useCallback(() => {
+    handleSearchChange('');
+  }, [handleSearchChange]);
+
+  const normalizedSearchQuery = searchQuery.trim().toLowerCase();
+
+  const filteredMemos = useMemo(() => {
+    if (!normalizedSearchQuery) {
+      return memos;
+    }
+    return activeMemos.filter((memo) => {
+      const title = (memo.title ?? '').toLowerCase();
+      const content = (memo.content ?? '').toLowerCase();
+
+      return (
+        title.includes(normalizedSearchQuery) ||
+        content.includes(normalizedSearchQuery)
+      );
+    });
+  }, [activeMemos, memos, normalizedSearchQuery]);
+
   return {
     allMemoCount,
     folders,
@@ -150,5 +199,9 @@ export function useMemoState() {
     handleDeleteFolder,
     handleRenameFolder,
     handleMoveMemo,
+    searchQuery,
+    handleSearchChange,
+    handleClearSearch,
+    filteredMemos,
   };
 }

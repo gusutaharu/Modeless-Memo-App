@@ -17,6 +17,7 @@ type MemoListProps = {
   onCreateMemo?: () => void;
   onDeleteMemo?: (id: string) => void;
   onMoveMemo?: (memoId: string, targetFolderId: string) => void;
+  searchQuery: string;
 };
 
 export function MemoList({
@@ -28,9 +29,13 @@ export function MemoList({
   onCreateMemo,
   onDeleteMemo,
   onMoveMemo,
+  searchQuery,
 }: MemoListProps) {
   const [openMenuMemoId, setOpenMenuMemoId] = useState<string | null>(null);
   const [movingMemoId, setMovingMemoId] = useState<string | null>(null);
+
+  const trimmedQuery = searchQuery.trim();
+  const isSearching = trimmedQuery !== '';
 
   useEffect(() => {
     if (!openMenuMemoId && !movingMemoId) return;

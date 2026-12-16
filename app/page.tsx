@@ -32,6 +32,9 @@ export default function Home() {
     handleDeleteFolder,
     handleRenameFolder,
     handleMoveMemo,
+    searchQuery,
+    handleSearchChange,
+    handleClearSearch,
   } = useMemoState();
 
   const selectedFolder =
@@ -100,6 +103,9 @@ export default function Home() {
           isSidebarOpen={isSidebarOpen}
           onToggleSidebar={handleSidebarToggle}
           onCreateMemo={handleCreateMemo}
+          searchQuery={searchQuery}
+          onSearchChange={handleSearchChange}
+          onClearSearch={handleClearSearch}
         />
       }
       mobileHeader={
@@ -124,6 +130,7 @@ export default function Home() {
           onMoveMemo={(memoId, targetFolderId) => {
             void handleMoveMemo(memoId, targetFolderId);
           }}
+          searchQuery={searchQuery}
         />
       }
       memoEditor={<MemoEditor memo={selectedMemo} onSave={handleUpdateMemo} />}
