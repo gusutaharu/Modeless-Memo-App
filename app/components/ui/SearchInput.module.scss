@@ -1,0 +1,51 @@
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 30px;
+  pointer-events: none;
+}
+
+.input {
+  height: 40px;
+  width: 480px;
+  margin: 0 20px;
+  padding: 0 40px;
+  border-radius: 25px;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 1px 1px 1px rgba(255, 255, 255, 0.75),
+    inset -1px -1px 1px rgba(255, 255, 255, 0.1);
+  &::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
+.clearButton {
+  color: #fff;
+  background-color: rgba(0, 0, 0, 0.2);
+  position: absolute;
+  right: 40;
+  border-radius: 50%;
+  padding: 3px;
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+}
+
+@media (max-width: 1024px) {
+  .input {
+    width: 320px;
+  }
+}
+
+@media (max-width: 767px) {
+  .input {
+    width: 260px;
+  }
+}

@@ -2,6 +2,8 @@
 
 import { Search, X } from 'lucide-react';
 
+import styles from './SearchInput.module.scss';
+
 type SearchInputProps = {
   value: string;
   onChange: (value: string) => void;
@@ -13,20 +15,26 @@ export function SearchInput({
   value,
   onChange,
   onClear,
-  placeholder = 'タイトル・内容で検索...',
+  placeholder = 'タイトル・内容で検索',
 }: SearchInputProps) {
   return (
-    <div>
-      <Search size={16} aria-hidden="true" />
+    <div className={styles.search}>
+      <Search aria-hidden="true" className={styles.searchIcon} />
       <input
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label="メモを検索"
+        className={styles.input}
       />
       {value && (
-        <button type="button" aria-label="検索をクリア" onClick={onClear}>
+        <button
+          className={styles.clearButton}
+          type="button"
+          aria-label="検索をクリア"
+          onClick={onClear}
+        >
           <X size={14} aria-hidden="true" />
         </button>
       )}

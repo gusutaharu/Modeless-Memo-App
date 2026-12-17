@@ -30,10 +30,6 @@ export function DesktopHeader({
       >
         <PanelLeft />
       </button>
-      {/* <div className={styles.search}>
-        <Search className={styles.searchIcon} />
-        <input className={styles.input} placeholder="検索" />
-      </div> */}
       <SearchInput
         value={searchQuery}
         onChange={onSearchChange}

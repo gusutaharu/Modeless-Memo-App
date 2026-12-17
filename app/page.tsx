@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { ALL_MEMOS_ID, useMemoState } from '@/hooks/useMemoState';
 import { MobileStep } from '@/lib/definitions';
@@ -20,7 +20,6 @@ export default function Home() {
     folders,
     folderCounts,
     selectedFolderId,
-    memos,
     setSelectedFolderId,
     selectedMemo,
     selectedMemoId,
@@ -35,6 +34,7 @@ export default function Home() {
     searchQuery,
     handleSearchChange,
     handleClearSearch,
+    filteredMemos,
   } = useMemoState();
 
   const selectedFolder =
@@ -77,6 +77,22 @@ export default function Home() {
       setActiveStep('folders');
     }
   };
+
+  const prevTrimmedSearch = searchQuery.trim();
+
+  const handleSearchChangeWithStep = useCallback(
+    (nextQuery: string) => {
+      const nextTrimmed = nextQuery.trim();
+
+      handleSearchChange(nextQuery);
+
+      if (prevTrimmedSearch === '' && nextTrimmed !== '') {
+        setActiveStep('list');
+      }
+    },
+    [handleSearchChange, prevTrimmedSearch, setActiveStep],
+  );
+
   return (
     <Applayout
       activeStep={activeStep}
@@ -114,12 +130,15 @@ export default function Home() {
           onBack={handleBack}
           onCreateMemo={handleCreateMemoAndOpenEditor}
           onCreateFolder={handleCreateFolder}
+          searchQuery={searchQuery}
+          onSearchChange={handleSearchChangeWithStep}
+          onClearSearch={handleClearSearch}
         />
       }
       memoList={
         <MemoList
           folderName={folderName}
-          memos={memos}
+          memos={filteredMemos}
           folders={folders}
           selectedMemoId={selectedMemoId}
           onSelectMemo={handleOpenEditor}

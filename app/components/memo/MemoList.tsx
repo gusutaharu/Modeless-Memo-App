@@ -88,20 +88,34 @@ export function MemoList({
 
   return (
     <div className={styles.container}>
-      <div className={styles.top}>
-        <div>
-          <Folder />
+      {isSearching ? (
+        <div className={styles.top}>
+          <div className={styles.rightSide}>
+            <p className={styles.folderTitle}>検索結果</p>
+            <p className={styles.memoCount}>
+              <span>{memos.length}</span>件のメモ
+            </p>
+          </div>
         </div>
-        <div className={styles.rightSide}>
-          <p className={styles.folderTitle}>{folderName}</p>
-          <p className={styles.memoCount}>
-            <span>{memos.length}</span>件のメモ
-          </p>
+      ) : (
+        <div className={styles.top}>
+          <div>
+            <Folder />
+          </div>
+          <div className={styles.rightSide}>
+            <p className={styles.folderTitle}>{folderName}</p>
+            <p className={styles.memoCount}>
+              <span>{memos.length}</span>件のメモ
+            </p>
+          </div>
         </div>
-      </div>
+      )}
+
       <div className={styles.memoList}>
         {memos.length === 0 ? (
-          <p className={styles.emptyMemo}>メモがありません。</p>
+          <p className={styles.emptyMemo}>
+            {isSearching ? `一致するメモがありません。` : 'メモがありません。'}
+          </p>
         ) : (
           <ul>
             {memos.map((memo) => {
