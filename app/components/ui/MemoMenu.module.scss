@@ -1,10 +1,11 @@
 .memoMenu {
+  max-width: 90%;
   display: flex;
   flex-direction: column;
   position: absolute;
   right: 10;
   top: 30;
-  z-index: 20;
+  z-index: 30;
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid #ddd;
   border-radius: 6px;
@@ -13,8 +14,11 @@
 }
 
 .memoMenuButton {
+  min-width: 0;
   display: flex;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 12px;
   color: black;
   border-radius: 5px;
@@ -22,4 +26,19 @@
   &:hover {
     background-color: rgba(58, 126, 209, 0.5);
   }
+}
+
+.memoMenuLabel {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: black;
+  padding: 5px 10px;
+}
+
+.memoMenuButtonText {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

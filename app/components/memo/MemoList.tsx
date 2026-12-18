@@ -181,7 +181,7 @@ export function MemoList({
                         onClick={(e) => e.stopPropagation()}
                       >
                         {movableFolders.length === 0 ? (
-                          <span className={memoMenu.memoMenuButton}>
+                          <span className={memoMenu.memoMenuLabel}>
                             移動先フォルダがありません
                           </span>
                         ) : (
@@ -194,7 +194,9 @@ export function MemoList({
                                 handleSelectTargetFolder(e, memo.id, folder.id)
                               }
                             >
-                              {folder.name}
+                              <span className={memoMenu.memoMenuButtonText}>
+                                {folder.name}
+                              </span>
                             </button>
                           ))
                         )}
