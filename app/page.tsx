@@ -133,6 +133,15 @@ export default function Home() {
           searchQuery={searchQuery}
           onSearchChange={handleSearchChangeWithStep}
           onClearSearch={handleClearSearch}
+          folders={folders}
+          selectedMemo={selectedMemo}
+          selectedMemoId={selectedMemoId}
+          onDeleteMemo={(id) => {
+            void handleDeleteMemo(id);
+          }}
+          onMoveMemo={(memoId, targetFolderId) => {
+            void handleMoveMemo(memoId, targetFolderId);
+          }}
         />
       }
       memoList={

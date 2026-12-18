@@ -7,6 +7,7 @@ import { FolderRecord, MemoRecord } from '@/lib/db';
 import styles from '../memo/MemoList.module.scss';
 import button from '../ui/Button.module.scss';
 import iconButton from '../ui/IconButton.module.scss';
+import memoMenu from '../ui/MemoMenu.module.scss';
 
 type MemoListProps = {
   folderName: string;
@@ -155,18 +156,18 @@ export function MemoList({
 
                     {isMenuOpen && (
                       <div
-                        className={styles.memoMenu}
+                        className={memoMenu.memoMenu}
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button
-                          className={styles.memoMenuButton}
+                          className={memoMenu.memoMenuButton}
                           type="button"
                           onClick={(e) => handleOpenMovePicker(e, memo.id)}
                         >
                           移動
                         </button>
                         <button
-                          className={styles.memoMenuButton}
+                          className={memoMenu.memoMenuButton}
                           type="button"
                           onClick={(e) => handleDeleteClick(e, memo.id)}
                         >
@@ -176,18 +177,18 @@ export function MemoList({
                     )}
                     {isMoving && (
                       <div
-                        className={styles.memoMenu}
+                        className={memoMenu.memoMenu}
                         onClick={(e) => e.stopPropagation()}
                       >
                         {movableFolders.length === 0 ? (
-                          <span className={styles.memoMenuButton}>
+                          <span className={memoMenu.memoMenuButton}>
                             移動先フォルダがありません
                           </span>
                         ) : (
                           movableFolders.map((folder) => (
                             <button
                               key={folder.id}
-                              className={styles.memoMenuButton}
+                              className={memoMenu.memoMenuButton}
                               type="button"
                               onClick={(e) =>
                                 handleSelectTargetFolder(e, memo.id, folder.id)
