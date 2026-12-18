@@ -198,24 +198,19 @@ export function isProtectedFolder(folderId: string): boolean {
 export async function ensureDefaultMemoFolder(): Promise<FolderRecord> {
   const existing = await db.folders.get(DEFAULT_MEMO_FOLDER_ID);
   const now = nowIso();
-
   if (existing) {
-    const safeCreatedAt = existing.createdAt || existing.updatedAt || now;
     if (
       existing.deletedAt !== null ||
-      existing.name !== DEFAULT_MEMO_FOLDER_NAME ||
-      !existing.createdAt
+      existing.name !== DEFAULT_MEMO_FOLDER_NAME
     ) {
       await db.folders.update(DEFAULT_MEMO_FOLDER_ID, {
         name: DEFAULT_MEMO_FOLDER_NAME,
-        createdAt: safeCreatedAt,
         deletedAt: null,
         updatedAt: now,
       });
       return {
         ...existing,
         name: DEFAULT_MEMO_FOLDER_NAME,
-        createdAt: safeCreatedAt,
         deletedAt: null,
         updatedAt: now,
       };
