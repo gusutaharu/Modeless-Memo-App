@@ -66,8 +66,10 @@ export default function Home() {
   };
 
   const handleCreateMemoAndOpenEditor = async () => {
-    await handleCreateMemo();
-    setActiveStep('editor');
+    try {
+      await handleCreateMemo();
+      setActiveStep('editor');
+    } catch {}
   };
 
   const handleBack = () => {
@@ -118,7 +120,7 @@ export default function Home() {
         <DesktopHeader
           isSidebarOpen={isSidebarOpen}
           onToggleSidebar={handleSidebarToggle}
-          onCreateMemo={handleCreateMemo}
+          onCreateMemo={handleCreateMemoAndOpenEditor}
           searchQuery={searchQuery}
           onSearchChange={handleSearchChange}
           onClearSearch={handleClearSearch}

@@ -87,21 +87,30 @@ export function useMemoState() {
   const effectiveSelectedMemoId = selectedMemo?.id ?? null;
 
   const handleCreateMemo = async () => {
-    const targetFolderId =
-      selectedFolderId === ALL_MEMOS_ID
-        ? (await ensureDefaultMemoFolder()).id
-        : selectedFolderId;
+    try {
+      const targetFolderId =
+        selectedFolderId === ALL_MEMOS_ID
+          ? (await ensureDefaultMemoFolder()).id
+          : selectedFolderId;
 
-    if (!targetFolderId) return;
+      if (!targetFolderId) return;
 
-    const created = await createMemo(targetFolderId, '新しいメモ', '');
-    setSelectedMemoId(created.id);
+      const created = await createMemo(targetFolderId, '新しいメモ', '');
+      setSelectedMemoId(created.id);
+    } catch (error) {
+      console.log('メモの作成に失敗しました。', error);
+      throw error;
+    }
   };
 
   const handleCreateFolder = async () => {
-    const created = await createFolder('新しいフォルダ');
-    setSelectedFolderId(created.id);
-    setSelectedMemoId(null);
+    try {
+      const created = await createFolder('新しいフォルダ');
+      setSelectedFolderId(created.id);
+      setSelectedMemoId(null);
+    } catch (error) {
+      console.log('フォルダの作成に失敗しました', error);
+    }
   };
 
   const handleUpdateMemo = async (
@@ -112,17 +121,25 @@ export function useMemoState() {
   };
 
   const handleDeleteMemo = async (id: string) => {
-    await softDeleteMemo(id);
-    if (selectedMemoId === id) {
-      setSelectedMemoId(null);
+    try {
+      await softDeleteMemo(id);
+      if (selectedMemoId === id) {
+        setSelectedMemoId(null);
+      }
+    } catch (error) {
+      console.log('メモの削除に失敗しました。', error);
     }
   };
 
   const handleDeleteFolder = async (folderId: string) => {
-    await softDeleteFolder(folderId);
-    if (selectedFolderId === folderId) {
-      setSelectedFolderId(null);
-      setSelectedMemoId(null);
+    try {
+      await softDeleteFolder(folderId);
+      if (selectedFolderId === folderId) {
+        setSelectedFolderId(null);
+        setSelectedMemoId(null);
+      }
+    } catch (error) {
+      console.log('フォルダの削除に失敗しました', error);
     }
   };
 
@@ -131,8 +148,12 @@ export function useMemoState() {
   };
 
   const handleMoveMemo = async (memoId: string, targetFolderId: string) => {
-    await moveMemo(memoId, targetFolderId);
-    setSelectedMemoId(null);
+    try {
+      await moveMemo(memoId, targetFolderId);
+      setSelectedMemoId(null);
+    } catch (error) {
+      console.log('メモの移動に失敗しました', error);
+    }
   };
 
   const handleSearchChange = useCallback(
