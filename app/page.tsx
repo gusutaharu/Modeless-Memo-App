@@ -55,6 +55,7 @@ export default function Home() {
   };
 
   const handleSelectFolder = (folderId: string) => {
+    handleClearSearch();
     setSelectedFolderId(folderId);
     setSelectedMemoId(null);
     setActiveStep('list');
