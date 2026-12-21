@@ -98,7 +98,7 @@ export function useMemoState() {
       const created = await createMemo(targetFolderId, '新しいメモ', '');
       setSelectedMemoId(created.id);
     } catch (error) {
-      console.log('メモの作成に失敗しました。', error);
+      console.error('メモの作成に失敗しました。', error);
       throw error;
     }
   };
@@ -109,7 +109,7 @@ export function useMemoState() {
       setSelectedFolderId(created.id);
       setSelectedMemoId(null);
     } catch (error) {
-      console.log('フォルダの作成に失敗しました', error);
+      console.error('フォルダの作成に失敗しました', error);
     }
   };
 
@@ -127,7 +127,7 @@ export function useMemoState() {
         setSelectedMemoId(null);
       }
     } catch (error) {
-      console.log('メモの削除に失敗しました。', error);
+      console.error('メモの削除に失敗しました。', error);
     }
   };
 
@@ -139,7 +139,7 @@ export function useMemoState() {
         setSelectedMemoId(null);
       }
     } catch (error) {
-      console.log('フォルダの削除に失敗しました', error);
+      console.error('フォルダの削除に失敗しました', error);
     }
   };
 
@@ -152,7 +152,7 @@ export function useMemoState() {
       await moveMemo(memoId, targetFolderId);
       setSelectedMemoId(null);
     } catch (error) {
-      console.log('メモの移動に失敗しました', error);
+      console.error('メモの移動に失敗しました', error);
     }
   };
 
