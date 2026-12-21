@@ -2,25 +2,12 @@ import { db, type FolderRecord, type MemoRecord } from './db';
 
 const nowIso = () => new Date().toISOString();
 
-export async function getActiveFolders(): Promise<FolderRecord[]> {
-  const rows = await db.folders.toArray();
-  return rows
-    .filter((folder) => folder.deletedAt === null)
-    .sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
-}
+export const ALL_MEMOS_ID = 'all';
+export const DEFAULT_MEMO_FOLDER_ID = 'folder-memo';
+export const DEFAULT_MEMO_FOLDER_NAME = 'メモ';
 
-export async function createFolder(name: string): Promise<FolderRecord> {
-  const now = nowIso();
-  const folder: FolderRecord = {
-    id: crypto.randomUUID(),
-    name: name.trim() || '無題のフォルダ',
-    createdAt: now,
-    updatedAt: now,
-    deletedAt: null,
-  };
-
-  await db.folders.add(folder);
-  return folder;
+export function isProtectedFolder(folderId: string): boolean {
+  return folderId === ALL_MEMOS_ID || folderId === DEFAULT_MEMO_FOLDER_ID;
 }
 
 export async function seedMockDataIfEmpty(): Promise<FolderRecord[]> {
@@ -107,6 +94,97 @@ export async function seedMockDataIfEmpty(): Promise<FolderRecord[]> {
   return mockFolders;
 }
 
+export async function ensureDefaultMemoFolder(): Promise<FolderRecord> {
+  const existing = await db.folders.get(DEFAULT_MEMO_FOLDER_ID);
+  const now = nowIso();
+  if (existing) {
+    if (
+      existing.deletedAt !== null ||
+      existing.name !== DEFAULT_MEMO_FOLDER_NAME
+    ) {
+      await db.folders.update(DEFAULT_MEMO_FOLDER_ID, {
+        name: DEFAULT_MEMO_FOLDER_NAME,
+        deletedAt: null,
+        updatedAt: now,
+      });
+      return {
+        ...existing,
+        name: DEFAULT_MEMO_FOLDER_NAME,
+        deletedAt: null,
+        updatedAt: now,
+      };
+    }
+    return existing;
+  }
+
+  const folder: FolderRecord = {
+    id: DEFAULT_MEMO_FOLDER_ID,
+    name: DEFAULT_MEMO_FOLDER_NAME,
+    createdAt: now,
+    updatedAt: now,
+    deletedAt: null,
+  };
+
+  await db.folders.put(folder);
+  return folder;
+}
+
+export async function getActiveFolders(): Promise<FolderRecord[]> {
+  const rows = await db.folders.toArray();
+  return rows
+    .filter((folder) => folder.deletedAt === null)
+    .sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+}
+
+export async function createFolder(name: string): Promise<FolderRecord> {
+  const now = nowIso();
+  const safeName = typeof name === 'string' ? name.trim() : '';
+  const folder: FolderRecord = {
+    id: crypto.randomUUID(),
+    name: safeName || '無題のフォルダ',
+    createdAt: now,
+    updatedAt: now,
+    deletedAt: null,
+  };
+
+  await db.folders.add(folder);
+  return folder;
+}
+
+export async function softDeleteFolder(folderId: string): Promise<void> {
+  if (isProtectedFolder(folderId)) return;
+  const now = nowIso();
+  await db.transaction('rw', db.folders, db.memos, async () => {
+    await db.folders.update(folderId, {
+      deletedAt: now,
+      updatedAt: now,
+    });
+
+    await db.memos.where('folderId').equals(folderId).modify({
+      deletedAt: now,
+      updatedAt: now,
+    });
+  });
+}
+
+export async function updateFolder(id: string, name: string): Promise<void> {
+  if (isProtectedFolder(id)) return;
+  const trimmed = typeof name === 'string' ? name.trim() : '';
+  if (!trimmed) return;
+
+  await db.folders.update(id, {
+    name: trimmed,
+    updatedAt: nowIso(),
+  });
+}
+
+export async function getAllActiveMemos(): Promise<MemoRecord[]> {
+  const all = await db.memos.toArray();
+  return all
+    .filter((memo) => memo.deletedAt === null)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
 export async function getMemosByFolderId(
   folderId: string,
 ): Promise<MemoRecord[]> {
@@ -151,83 +229,6 @@ export async function softDeleteMemo(id: string): Promise<void> {
     deletedAt: now,
     updatedAt: now,
   });
-}
-
-export async function softDeleteFolder(folderId: string): Promise<void> {
-  if (isProtectedFolder(folderId)) return;
-  const now = nowIso();
-  await db.transaction('rw', db.folders, db.memos, async () => {
-    await db.folders.update(folderId, {
-      deletedAt: now,
-      updatedAt: now,
-    });
-
-    await db.memos.where('folderId').equals(folderId).modify({
-      deletedAt: now,
-      updatedAt: now,
-    });
-  });
-}
-
-export async function updateFolder(id: string, name: string): Promise<void> {
-  if (isProtectedFolder(id)) return;
-  const trimmed = name.trim();
-  if (!trimmed) return;
-
-  await db.folders.update(id, {
-    name: trimmed,
-    updatedAt: nowIso(),
-  });
-}
-
-export async function getAllActiveMemos(): Promise<MemoRecord[]> {
-  const all = await db.memos.toArray();
-  return all
-    .filter((memo) => memo.deletedAt === null)
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-}
-
-export const ALL_MEMOS_ID = 'all';
-export const DEFAULT_MEMO_FOLDER_ID = 'folder-memo';
-export const DEFAULT_MEMO_FOLDER_NAME = 'メモ';
-
-export function isProtectedFolder(folderId: string): boolean {
-  return folderId === ALL_MEMOS_ID || folderId === DEFAULT_MEMO_FOLDER_ID;
-}
-
-export async function ensureDefaultMemoFolder(): Promise<FolderRecord> {
-  const existing = await db.folders.get(DEFAULT_MEMO_FOLDER_ID);
-  const now = nowIso();
-  if (existing) {
-    if (
-      existing.deletedAt !== null ||
-      existing.name !== DEFAULT_MEMO_FOLDER_NAME
-    ) {
-      await db.folders.update(DEFAULT_MEMO_FOLDER_ID, {
-        name: DEFAULT_MEMO_FOLDER_NAME,
-        deletedAt: null,
-        updatedAt: now,
-      });
-      return {
-        ...existing,
-        name: DEFAULT_MEMO_FOLDER_NAME,
-        deletedAt: null,
-        updatedAt: now,
-      };
-    }
-    return existing;
-  }
-
-  const folder: FolderRecord = {
-    id: DEFAULT_MEMO_FOLDER_ID,
-    name: DEFAULT_MEMO_FOLDER_NAME,
-    createdAt: now,
-    updatedAt: now,
-    deletedAt: null,
-  };
-
-  await db.folders.put(folder);
-  return folder;
 }
 
 export async function moveMemo(

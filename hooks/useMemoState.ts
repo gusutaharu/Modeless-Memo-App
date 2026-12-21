@@ -32,6 +32,9 @@ export function useMemoState() {
     null,
   );
 
+  const selectedFolderId = requestedFolderId ?? ALL_MEMOS_ID;
+  const normalizedSearchQuery = searchQuery.trim().toLowerCase();
+
   useEffect(() => {
     void (async () => {
       await seedMockDataIfEmpty();
@@ -57,8 +60,6 @@ export function useMemoState() {
     [],
   );
 
-  const allMemoCount = activeMemos.length;
-
   const folderCounts = activeMemos.reduce<Record<string, number>>(
     (acc, memo) => {
       acc[memo.folderId] = (acc[memo.folderId] ?? 0) + 1;
@@ -67,7 +68,7 @@ export function useMemoState() {
     {},
   );
 
-  const selectedFolderId = requestedFolderId ?? ALL_MEMOS_ID;
+  const allMemoCount = activeMemos.length;
 
   const memos = useLiveQuery(
     async () => {
@@ -85,6 +86,21 @@ export function useMemoState() {
     memos.find((memo) => memo.id === selectedMemoId) ?? memos[0] ?? null;
 
   const effectiveSelectedMemoId = selectedMemo?.id ?? null;
+
+  const filteredMemos = useMemo(() => {
+    if (!normalizedSearchQuery) {
+      return memos;
+    }
+    return activeMemos.filter((memo) => {
+      const title = (memo.title ?? '').toLowerCase();
+      const content = (memo.content ?? '').toLowerCase();
+
+      return (
+        title.includes(normalizedSearchQuery) ||
+        content.includes(normalizedSearchQuery)
+      );
+    });
+  }, [activeMemos, memos, normalizedSearchQuery]);
 
   const handleCreateMemo = async () => {
     try {
@@ -120,6 +136,10 @@ export function useMemoState() {
     await updateMemo(id, patch);
   };
 
+  const handleRenameFolder = async (folderId: string, nextName: string) => {
+    await updateFolder(folderId, nextName);
+  };
+
   const handleDeleteMemo = async (id: string) => {
     try {
       await softDeleteMemo(id);
@@ -141,10 +161,6 @@ export function useMemoState() {
     } catch (error) {
       console.error('フォルダの削除に失敗しました', error);
     }
-  };
-
-  const handleRenameFolder = async (folderId: string, nextName: string) => {
-    await updateFolder(folderId, nextName);
   };
 
   const handleMoveMemo = async (memoId: string, targetFolderId: string) => {
@@ -183,23 +199,6 @@ export function useMemoState() {
   const handleClearSearch = useCallback(() => {
     handleSearchChange('');
   }, [handleSearchChange]);
-
-  const normalizedSearchQuery = searchQuery.trim().toLowerCase();
-
-  const filteredMemos = useMemo(() => {
-    if (!normalizedSearchQuery) {
-      return memos;
-    }
-    return activeMemos.filter((memo) => {
-      const title = (memo.title ?? '').toLowerCase();
-      const content = (memo.content ?? '').toLowerCase();
-
-      return (
-        title.includes(normalizedSearchQuery) ||
-        content.includes(normalizedSearchQuery)
-      );
-    });
-  }, [activeMemos, memos, normalizedSearchQuery]);
 
   return {
     allMemoCount,
