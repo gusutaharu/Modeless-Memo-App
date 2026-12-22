@@ -1,25 +1,26 @@
 .layout {
-  height: 100vh;
-  width: 100vw;
+  display: flex;
+  width: 100%;
+  height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
-  display: flex;
   background-color: var(--background-color);
   background-image:
-    radial-gradient(at 96% 75%, hsla(248, 85%, 79%, 1) 0px, transparent 50%),
-    radial-gradient(at 4% 53%, hsla(296, 85%, 69%, 1) 0px, transparent 50%),
-    radial-gradient(at 98% 27%, hsla(197, 93%, 78%, 1) 0px, transparent 50%),
-    radial-gradient(at 13% 55%, hsla(329, 91%, 62%, 1) 0px, transparent 50%),
-    radial-gradient(at 74% 7%, hsla(309, 92%, 78%, 1) 0px, transparent 50%),
-    radial-gradient(at 24% 34%, hsla(328, 88%, 74%, 1) 0px, transparent 50%),
-    radial-gradient(at 7% 98%, hsla(13, 73%, 77%, 1) 0px, transparent 50%);
+    radial-gradient(at 96% 75%, hsl(248deg 85% 79% / 100%) 0, transparent 50%),
+    radial-gradient(at 4% 53%, hsl(296deg 85% 69% / 100%) 0, transparent 50%),
+    radial-gradient(at 98% 27%, hsl(197deg 93% 78% / 100%) 0, transparent 50%),
+    radial-gradient(at 13% 55%, hsl(329deg 91% 62% / 100%) 0, transparent 50%),
+    radial-gradient(at 74% 7%, hsl(309deg 92% 78% / 100%) 0, transparent 50%),
+    radial-gradient(at 24% 34%, hsl(328deg 88% 74% / 100%) 0, transparent 50%),
+    radial-gradient(at 7% 98%, hsl(13deg 73% 77% / 100%) 0, transparent 50%);
 }
 
 .sidebarPane {
   display: flex;
   flex-direction: column;
-  height: 100vh;
   width: 250px;
+  height: 100%;
+  overflow: hidden;
 }
 
 .sidebarPane[data-open='false'] {
@@ -27,48 +28,48 @@
 }
 
 .rightArea {
-  height: 100vh;
-  flex: 1;
   display: flex;
+  flex: 1;
   flex-direction: column;
+  height: 100%;
+  overflow: hidden;
 }
 
 .desktopHeader {
-  width: 100%;
   flex-shrink: 0;
+  width: 100%;
 }
 
 .mobileHeader {
   display: none;
-  width: 100%;
   flex-shrink: 0;
+  width: 100%;
 }
 
 .content {
-  min-height: 0;
-  flex: 1;
   display: flex;
+  flex: 1;
   width: 100%;
+  min-height: 0;
 }
 
 .memoListPane {
-  height: 100%;
-  width: 230px;
   display: flex;
   flex-direction: column;
+  width: 230px;
+  height: 100%;
 }
 
 .editorPane {
-  flex: 1;
   display: flex;
+  flex: 1;
   flex-direction: column;
-  background: #fff;
   height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-@media (max-width: 767px) {
+@media (width <= 767px) {
   .desktopHeader,
   .sidebarPane,
   .rightArea,

@@ -1,13 +1,14 @@
+import { FolderRecord } from './db';
+
 export type MobileStep = 'folders' | 'list' | 'editor';
 
 export type SidebarFolder = {
-  id: number;
-  name: string;
-  count: number;
+  id: FolderRecord['id'];
+  name: FolderRecord['name'];
 };
 
 export type MemoListItem = {
-  id: number;
+  id: string;
   title: string;
   preview: string;
   date: string;

@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "lint:style": "stylelint \"**/*.{css,scss}\"",
+    "lint:style:fix": "stylelint \"**/*.{css,scss}\" --fix",
     "prepare": "husky",
     "test": "jest",
     "e2e": "playwright test"
@@ -16,11 +18,17 @@
       "eslint --fix",
       "prettier --write"
     ],
+    "*.scss": [
+      "stylelint --fix",
+      "prettier --write"
+    ],
     "*.{json,css,md}": [
       "prettier --write"
     ]
   },
   "dependencies": {
+    "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
     "lucide-react": "^1.87.0",
     "next": "16.4.6",
     "react": "19.3.0",
@@ -50,6 +58,10 @@
     "prettier": "3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "sass": "^1.108.2",
+    "stylelint": "^17.16.0",
+    "stylelint-config-recess-order": "^7.10.2",
+    "stylelint-config-standard-scss": "^17.0.0",
+    "stylelint-order": "^9.0.0",
     "tailwindcss": "4.3.3",
     "ts-node": "^10.9.2",
     "typescript": "^5"
