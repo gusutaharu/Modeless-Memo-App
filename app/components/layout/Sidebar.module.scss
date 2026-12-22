@@ -4,8 +4,8 @@
   display: flex;
   flex-direction: column;
   border-right: 1px solid #fff;
-  color: rgb(79, 55, 138);
-  background: rgba(255, 255, 255, 0.2);
+  color: rgb(79 55 138);
+  background: rgb(255 255 255 / 20%);
 }
 
 .top {
@@ -30,12 +30,14 @@
   justify-content: space-between;
   padding: 0 20px;
   cursor: pointer;
+
   &:hover {
-    background-color: rgba(255, 255, 255, 0.3);
+    background-color: rgb(255 255 255 / 30%);
   }
-  @media (min-width: 768px) {
+
+  @media (width >= 768px) {
     &[data-selected='true'] {
-      background-color: rgba(255, 255, 255, 0.5);
+      background-color: rgb(255 255 255 / 50%);
     }
   }
 }
@@ -67,11 +69,11 @@
   right: 10px;
   top: 0;
   z-index: 20;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgb(255 255 255 / 90%);
   border: 1px solid #ddd;
   border-radius: 6px;
   padding: 10px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
 }
 
 .folderMenuButton {
@@ -81,8 +83,9 @@
   color: black;
   border-radius: 5px;
   padding: 5px 10px;
+
   &:hover {
-    background-color: rgba(58, 126, 209, 0.5);
+    background-color: rgb(58 126 209 / 50%);
   }
 }
 
@@ -99,7 +102,8 @@
   z-index: 30;
   background-color: #fff;
   border-radius: 5px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+
   input {
     width: 100%;
     padding: 2px;
@@ -119,21 +123,22 @@
   border-radius: 5px;
   margin: 1px;
   padding: 3px;
+
   &:hover {
-    background-color: rgba(58, 126, 209, 0.5);
+    background-color: rgb(58 126 209 / 50%);
   }
 }
 
-@media (max-width: 767px) {
+@media (width <= 767px) {
   .sidebar {
     margin: 85px 10px 10px;
     padding: 50px 10px 10px;
     border-radius: 25px;
     border: none;
-    background: rgba(255, 255, 255, 0.2);
+    background: rgb(255 255 255 / 20%);
     box-shadow:
-      inset 2px 2px 2px rgba(255, 255, 255, 0.9),
-      inset -2px -2px 2px rgba(255, 255, 255, 0.5);
+      inset 2px 2px 2px rgb(255 255 255 / 90%),
+      inset -2px -2px 2px rgb(255 255 255 / 50%);
   }
 
   .top {

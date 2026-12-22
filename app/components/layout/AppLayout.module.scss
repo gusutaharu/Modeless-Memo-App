@@ -6,13 +6,13 @@
   display: flex;
   background-color: var(--background-color);
   background-image:
-    radial-gradient(at 96% 75%, hsla(248, 85%, 79%, 1) 0px, transparent 50%),
-    radial-gradient(at 4% 53%, hsla(296, 85%, 69%, 1) 0px, transparent 50%),
-    radial-gradient(at 98% 27%, hsla(197, 93%, 78%, 1) 0px, transparent 50%),
-    radial-gradient(at 13% 55%, hsla(329, 91%, 62%, 1) 0px, transparent 50%),
-    radial-gradient(at 74% 7%, hsla(309, 92%, 78%, 1) 0px, transparent 50%),
-    radial-gradient(at 24% 34%, hsla(328, 88%, 74%, 1) 0px, transparent 50%),
-    radial-gradient(at 7% 98%, hsla(13, 73%, 77%, 1) 0px, transparent 50%);
+    radial-gradient(at 96% 75%, hsl(248deg 85% 79% / 100%) 0, transparent 50%),
+    radial-gradient(at 4% 53%, hsl(296deg 85% 69% / 100%) 0, transparent 50%),
+    radial-gradient(at 98% 27%, hsl(197deg 93% 78% / 100%) 0, transparent 50%),
+    radial-gradient(at 13% 55%, hsl(329deg 91% 62% / 100%) 0, transparent 50%),
+    radial-gradient(at 74% 7%, hsl(309deg 92% 78% / 100%) 0, transparent 50%),
+    radial-gradient(at 24% 34%, hsl(328deg 88% 74% / 100%) 0, transparent 50%),
+    radial-gradient(at 7% 98%, hsl(13deg 73% 77% / 100%) 0, transparent 50%);
 }
 
 .sidebarPane {
@@ -69,7 +69,7 @@
   overscroll-behavior: contain;
 }
 
-@media (max-width: 767px) {
+@media (width <= 767px) {
   .desktopHeader,
   .sidebarPane,
   .rightArea,
