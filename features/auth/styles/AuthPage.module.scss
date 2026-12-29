@@ -63,6 +63,10 @@
   &:hover {
     opacity: 0.7;
   }
+
+  &:disabled {
+    opacity: 0.7;
+  }
 }
 
 .signupGuide {
@@ -80,6 +84,10 @@
   &:hover {
     opacity: 0.7;
   }
+
+  &:disabled {
+    opacity: 0.7;
+  }
 }
 
 .gestGuide {
@@ -93,6 +101,10 @@
   background: rgb(255 255 255 / 50%);
 
   &:hover {
+    opacity: 0.7;
+  }
+
+  &:disabled {
     opacity: 0.7;
   }
 }

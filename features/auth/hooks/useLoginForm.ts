@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { type SubmitEvent, useState } from 'react';
 
 import { type SignInResult, signInWithEmailPassword } from '../api/authApi';
 
@@ -14,7 +14,7 @@ export function useLoginForm({ onSuccess }: UseLoginFormOptions = {}) {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
     setErrorMessage(null);
 
