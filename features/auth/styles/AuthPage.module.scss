@@ -1,0 +1,110 @@
+.layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--background-color);
+  background-image:
+    radial-gradient(at 96% 75%, hsl(248deg 85% 79% / 100%) 0, transparent 50%),
+    radial-gradient(at 4% 53%, hsl(296deg 85% 69% / 100%) 0, transparent 50%),
+    radial-gradient(at 98% 27%, hsl(197deg 93% 78% / 100%) 0, transparent 50%),
+    radial-gradient(at 13% 55%, hsl(329deg 91% 62% / 100%) 0, transparent 50%),
+    radial-gradient(at 74% 7%, hsl(309deg 92% 78% / 100%) 0, transparent 50%),
+    radial-gradient(at 24% 34%, hsl(328deg 88% 74% / 100%) 0, transparent 50%),
+    radial-gradient(at 7% 98%, hsl(13deg 73% 77% / 100%) 0, transparent 50%);
+}
+
+.formArea {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 600px;
+  padding: 100px;
+  background: rgb(255 255 255 / 40%);
+  border: 1px solid #fff;
+  border-radius: 25px;
+  box-shadow:
+    inset 2px 2px 2px rgb(255 255 255 / 90%),
+    inset -2px -2px 2px rgb(255 255 255 / 50%);
+}
+
+.formTitle {
+  font-size: 36px;
+  text-align: center;
+}
+
+.formItem {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 40px;
+
+  input {
+    width: 100%;
+    padding: 10px;
+    background: rgb(255 255 255 / 50%);
+  }
+}
+
+.errorText {
+  color: red;
+}
+
+.loginButton {
+  width: 100%;
+  padding: 10px 0;
+  margin-top: 34px;
+  color: #fff;
+  background: #000;
+
+  &:hover {
+    opacity: 0.7;
+  }
+}
+
+.signupGuide {
+  display: flex;
+  flex-direction: column;
+  margin-top: 34px;
+}
+
+.signupButton {
+  width: 100%;
+  padding: 10px 0;
+  color: #fff;
+  background: #a032b8;
+
+  &:hover {
+    opacity: 0.7;
+  }
+}
+
+.gestGuide {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 34px;
+}
+
+.gestButton {
+  padding: 10px;
+  background: rgb(255 255 255 / 50%);
+
+  &:hover {
+    opacity: 0.7;
+  }
+}
+
+@media (width <= 767px) {
+  .formArea {
+    padding: 30px;
+    margin: 0 15px;
+  }
+
+  .gestGuide {
+    flex-direction: column;
+    text-align: center;
+  }
+}
