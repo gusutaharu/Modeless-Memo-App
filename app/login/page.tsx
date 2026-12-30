@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useId, useState } from 'react';
 
 import { useDemoLogin } from '@/features/auth/hooks/useDemoLogin';
@@ -68,7 +69,9 @@ export default function LoginRoutePage() {
         </form>
         <div className={styles.signupGuide}>
           <span>アカウントをお持ちでない方はこちら</span>
-          <button className={styles.moveButton}>新規登録へ進む</button>
+          <Link href="/signup" className={styles.moveButton}>
+            新規登録へ進む
+          </Link>
         </div>
         <div className={styles.gestGuide}>
           <span>
