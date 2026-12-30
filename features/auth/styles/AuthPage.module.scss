@@ -53,7 +53,7 @@
   color: red;
 }
 
-.loginButton {
+.submitButton {
   width: 100%;
   padding: 10px 0;
   margin-top: 34px;
@@ -75,10 +75,11 @@
   margin-top: 34px;
 }
 
-.signupButton {
+.moveButton {
   width: 100%;
   padding: 10px 0;
   color: #fff;
+  text-align: center;
   background: #a032b8;
 
   &:hover {

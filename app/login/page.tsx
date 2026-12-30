@@ -58,7 +58,7 @@ export default function LoginRoutePage() {
             )}
 
             <button
-              className={styles.loginButton}
+              className={styles.submitButton}
               type="submit"
               disabled={isSubmitting}
             >
@@ -68,7 +68,7 @@ export default function LoginRoutePage() {
         </form>
         <div className={styles.signupGuide}>
           <span>アカウントをお持ちでない方はこちら</span>
-          <button className={styles.signupButton}>新規登録へ進む</button>
+          <button className={styles.moveButton}>新規登録へ進む</button>
         </div>
         <div className={styles.gestGuide}>
           <span>

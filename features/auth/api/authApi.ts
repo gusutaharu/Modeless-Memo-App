@@ -4,6 +4,10 @@ export type SignInResult = {
   userId: string | null;
 };
 
+export type SignUpResult = {
+  userId: string | null;
+};
+
 export async function signInWithEmailPassword(
   email: string,
   password: string,
@@ -27,4 +31,23 @@ export async function signInAsDemo(): Promise<SignInResult> {
   }
 
   return signInWithEmailPassword(email, password);
+}
+
+export async function signUpWithEmailPassword(
+  email: string,
+  password: string,
+): Promise<SignUpResult> {
+  const supabase = getSupabaseBrowserClient();
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+  });
+
+  if (error) {
+    throw new Error(error.message || '新規登録に失敗しました。');
+  }
+
+  return {
+    userId: data.user?.id ?? null,
+  };
 }
