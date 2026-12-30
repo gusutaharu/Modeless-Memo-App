@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useId, useState } from 'react';
 
-import type { SignUpResult } from '@/features/auth/api/authApi';
+import type { SignInResult } from '@/features/auth/api/authApi';
 import { useSignupForm } from '@/features/auth/hooks/useSignupForm';
 import styles from '@/features/auth/styles/AuthPage.module.scss';
 
@@ -11,7 +11,7 @@ export default function SignupRoutePage() {
   const [createdUserId, setCreatedUserId] = useState<string | null>(null);
 
   const form = useSignupForm({
-    onSuccess: (result: SignUpResult) => {
+    onSuccess: (result: SignInResult) => {
       if (result.userId) {
         setCreatedUserId(result.userId);
       }
@@ -19,6 +19,7 @@ export default function SignupRoutePage() {
   });
 
   const displayedUserId = createdUserId ?? form.userId;
+  const userId = useId();
   const emailId = useId();
   const passwordId = useId();
 
@@ -28,6 +29,20 @@ export default function SignupRoutePage() {
         <h1 className={styles.formTitle}>新規登録</h1>
         <form onSubmit={form.handleSubmit}>
           <div className={styles.formItem}>
+            <label htmlFor={userId}>ユーザー名</label>
+            <input
+              id={userId}
+              type="text"
+              name="username"
+              autoComplete="username"
+              value={form.username}
+              onChange={(e) => form.setUsername(e.target.value)}
+              disabled={form.submitting}
+              required
+              minLength={3}
+              maxLength={20}
+              pattern="^[a-zA-Z0-9_]+$"
+            />
             <label htmlFor={emailId}>メールアドレス </label>
             <input
               id={emailId}

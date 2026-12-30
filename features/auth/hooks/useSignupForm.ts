@@ -11,7 +11,18 @@ type UseSignupFormOptions = {
   onSuccess?: (result: SignUpResult) => void;
 };
 
-export function useSignupForm({ onSuccess }: UseSignupFormOptions) {
+function mapSignUpErrorMessage(rawMessage: string): string {
+  if (rawMessage.includes('USERNAME_TAKEN')) {
+    return 'そのユーザーネームはすでに使われています。';
+  }
+  if (rawMessage.includes('USERNAME_REQUIRED')) {
+    return 'ユーザーネームを入力してください。';
+  }
+  return rawMessage || '新規登録に失敗しました。';
+}
+
+export function useSignupForm(options?: UseSignupFormOptions) {
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -25,17 +36,18 @@ export function useSignupForm({ onSuccess }: UseSignupFormOptions) {
     setSubmitting(true);
 
     try {
-      const result = await signUpWithEmailPassword(email, password);
-      if (!result.userId) {
-        setErrorMessage('新規登録に失敗しました。');
-        return;
-      }
-
+      const result = await signUpWithEmailPassword({
+        email,
+        password,
+        username,
+      });
       setUserId(result.userId);
-      onSuccess?.(result);
+      options?.onSuccess?.(result);
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : '新規登録に失敗しました。';
+        err instanceof Error
+          ? mapSignUpErrorMessage(err.message)
+          : '新規登録に失敗しました。';
       setErrorMessage(message);
     } finally {
       setSubmitting(false);
@@ -43,6 +55,8 @@ export function useSignupForm({ onSuccess }: UseSignupFormOptions) {
   }
 
   return {
+    username,
+    setUsername,
     email,
     setEmail,
     password,
