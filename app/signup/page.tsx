@@ -1,33 +1,32 @@
 'use client';
 
 import Link from 'next/link';
-import { useId, useState } from 'react';
+import { useActionState, useId } from 'react';
 
-import type { SignInResult } from '@/features/auth/api/authApi';
-import { useSignupForm } from '@/features/auth/hooks/useSignupForm';
 import styles from '@/features/auth/styles/AuthPage.module.scss';
+import { signUpAction } from '@/lib/auth/actions';
+import { AuthActionResult } from '@/lib/auth/error';
 
 export default function SignupRoutePage() {
-  const [createdUserId, setCreatedUserId] = useState<string | null>(null);
+  const [state, formAction, isPending] = useActionState<
+    AuthActionResult | null,
+    FormData
+  >(signUpAction, null);
 
-  const form = useSignupForm({
-    onSuccess: (result: SignInResult) => {
-      if (result.userId) {
-        setCreatedUserId(result.userId);
-      }
-    },
-  });
-
-  const displayedUserId = createdUserId ?? form.userId;
   const userId = useId();
   const emailId = useId();
   const passwordId = useId();
+
+  const initialUsername =
+    state && !state.ok ? (state.values?.username ?? '') : '';
+  const initialEmail = state && !state.ok ? (state.values?.email ?? '') : '';
+  const displayedUserId = state?.ok ? state.userId : null;
 
   return (
     <div className={styles.layout}>
       <section className={styles.formArea}>
         <h1 className={styles.formTitle}>新規登録</h1>
-        <form onSubmit={form.handleSubmit}>
+        <form action={formAction}>
           <div className={styles.formItem}>
             <label htmlFor={userId}>ユーザー名</label>
             <input
@@ -35,9 +34,8 @@ export default function SignupRoutePage() {
               type="text"
               name="username"
               autoComplete="username"
-              value={form.username}
-              onChange={(e) => form.setUsername(e.target.value)}
-              disabled={form.submitting}
+              defaultValue={initialUsername}
+              disabled={isPending}
               required
               minLength={3}
               maxLength={20}
@@ -45,13 +43,13 @@ export default function SignupRoutePage() {
             />
             <label htmlFor={emailId}>メールアドレス </label>
             <input
+              key={`email-${state && !state.ok ? 'err' : 'ok'}`}
               id={emailId}
               type="email"
               name="email"
               autoComplete="email"
-              value={form.email}
-              onChange={(e) => form.setEmail(e.target.value)}
-              disabled={form.submitting}
+              defaultValue={initialEmail}
+              disabled={isPending}
               required
             />
 
@@ -61,27 +59,25 @@ export default function SignupRoutePage() {
               type="password"
               name="password"
               autoComplete="current-password"
-              value={form.password}
-              onChange={(e) => form.setPassword(e.target.value)}
-              disabled={form.submitting}
+              disabled={isPending}
               required
               minLength={6}
             />
 
-            {form.errorMessage && (
+            {state && !state.ok && state.errorMessage && (
               <p className={styles.errorText} role="alert">
                 <span>登録エラー</span>
                 <br />
-                {form.errorMessage}
+                {state.errorMessage}
               </p>
             )}
 
             <button
               className={styles.submitButton}
               type="submit"
-              disabled={form.submitting}
+              disabled={isPending}
             >
-              {form.submitting ? '新規登録中...' : '新規登録'}
+              {isPending ? '新規登録中...' : '新規登録'}
             </button>
           </div>
         </form>
@@ -91,7 +87,6 @@ export default function SignupRoutePage() {
             ログイン画面へ移動
           </Link>
         </div>
-
         {displayedUserId && <p>ログインユーザー: {displayedUserId}</p>}
       </section>
     </div>

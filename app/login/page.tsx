@@ -1,40 +1,51 @@
 'use client';
 
 import Link from 'next/link';
-import { useId, useState } from 'react';
+import { useActionState, useId, useState, useTransition } from 'react';
 
-import { useDemoLogin } from '@/features/auth/hooks/useDemoLogin';
-import { useLoginForm } from '@/features/auth/hooks/useLoginForm';
 import styles from '@/features/auth/styles/AuthPage.module.scss';
+import {
+  signInAsDemoAction,
+  signInWithEmailPasswordAction,
+} from '@/lib/auth/actions';
+import { AuthActionResult } from '@/lib/auth/error';
 
 export default function LoginRoutePage() {
-  const [lastUserId, setLastUserId] = useState<string | null>(null);
-  const form = useLoginForm({
-    onSuccess: ({ userId }) => setLastUserId(userId),
-  });
-  const demo = useDemoLogin({
-    onSuccess: ({ userId }) => setLastUserId(userId),
-  });
+  const [state, formAction, isPending] = useActionState<
+    AuthActionResult | null,
+    FormData
+  >(signInWithEmailPasswordAction, null);
+  const [guestState, setGuestState] = useState<AuthActionResult | null>(null);
+  const [isGuestPending, startGuestTransition] = useTransition();
+
+  const handleGuestLogin = () => {
+    startGuestTransition(async () => {
+      const result = await signInAsDemoAction();
+      setGuestState(result);
+    });
+  };
+
   const emailId = useId();
   const passwordId = useId();
-  const isSubmitting = form.submitting || demo.submitting;
-  const errorMessage = demo.errorMessage ?? form.errorMessage;
+
+  const initialEmail = state && !state.ok ? (state.values?.email ?? '') : '';
+  const displayedUserId = state?.ok ? state.userId : null;
 
   return (
     <div className={styles.layout}>
       <section className={styles.formArea}>
         <h1 className={styles.formTitle}>ログイン</h1>
-        <form onSubmit={form.handleSubmit}>
+        <form action={formAction}>
           <div className={styles.formItem}>
             <label htmlFor={emailId}>メールアドレス </label>
             <input
+              key={`email-${state && !state.ok ? 'err' : 'ok'}`}
               id={emailId}
               type="email"
               name="email"
               autoComplete="email"
-              value={form.email}
-              onChange={(e) => form.setEmail(e.target.value)}
-              disabled={isSubmitting}
+              defaultValue={initialEmail}
+              disabled={isPending}
               required
             />
 
@@ -44,26 +55,24 @@ export default function LoginRoutePage() {
               type="password"
               name="password"
               autoComplete="current-password"
-              value={form.password}
-              onChange={(e) => form.setPassword(e.target.value)}
-              disabled={isSubmitting}
+              disabled={isPending}
               required
             />
 
-            {errorMessage && (
+            {state && !state.ok && state.errorMessage && (
               <p className={styles.errorText} role="alert">
-                <span>ログインエラー</span>
+                <span>登録エラー</span>
                 <br />
-                {errorMessage}
+                {state.errorMessage}
               </p>
             )}
 
             <button
               className={styles.submitButton}
               type="submit"
-              disabled={isSubmitting}
+              disabled={isPending}
             >
-              {form.submitting ? 'ログイン中...' : 'ログイン'}
+              {isPending ? 'ログイン中...' : 'ログイン'}
             </button>
           </div>
         </form>
@@ -80,14 +89,20 @@ export default function LoginRoutePage() {
             サービスをお試しいただけます
           </span>
           <button
+            type="button"
             className={styles.gestButton}
-            onClick={demo.handleDemoLogin}
-            disabled={isSubmitting}
+            onClick={handleGuestLogin}
+            disabled={isPending || isGuestPending}
           >
-            {demo.submitting ? 'ログイン中...' : 'ゲストログイン'}
+            {isGuestPending ? 'ゲストログイン中...' : 'ゲストログイン'}
           </button>
+          {guestState && !guestState.ok && guestState.errorMessage && (
+            <p className={styles.errorText} role="alert">
+              {guestState.errorMessage}
+            </p>
+          )}
         </div>
-        {lastUserId && <p>ログインユーザー: {lastUserId}</p>}
+        {displayedUserId && <p>ログインユーザー: {displayedUserId}</p>}
       </section>
     </div>
   );
