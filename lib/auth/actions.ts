@@ -5,8 +5,11 @@ import {
   type AuthFormValues,
   createAuthFailure,
   createAuthSuccess,
+  createAuthValidationFailure,
 } from '@/lib/auth/error';
 import { getSupabaseServerClient } from '@/lib/supabase/server';
+
+import { loginSchema, signUpSchema } from './schemas';
 
 export async function signUpAction(
   _prevState: AuthActionResult | null,
@@ -21,19 +24,34 @@ export async function signUpAction(
     email: rawEmail,
   };
 
-  const username = rawUsername.trim();
-  const email = rawEmail.trim();
+  const parsed = signUpSchema.safeParse({
+    username: rawUsername,
+    email: rawEmail,
+    password,
+  });
 
-  if (!username) {
-    return createAuthFailure(new Error('USERNAME_REQUIRED'), values);
+  if (!parsed.success) {
+    const usernameIssue = parsed.error.issues.find(
+      (issue) => issue.path[0] === 'username',
+    );
+    const message =
+      parsed.error.issues[0]?.message ?? '入力内容を確認してください。';
+
+    if (usernameIssue) {
+      const code =
+        rawUsername.trim() === '' ? 'USERNAME_REQUIRED' : 'USERNAME_INVALID';
+      return createAuthValidationFailure(message, values, code);
+    }
+
+    return createAuthValidationFailure(message, values, 'VALIDATION_ERROR');
   }
 
   try {
     const supabase = await getSupabaseServerClient();
     const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { username } },
+      email: parsed.data.email,
+      password: parsed.data.password,
+      options: { data: { username: parsed.data.username } },
     });
 
     if (error) {
@@ -56,13 +74,22 @@ export async function signInWithEmailPasswordAction(
     email: rawEmail,
   };
 
-  const email = rawEmail.trim();
+  const parsed = loginSchema.safeParse({
+    email: rawEmail,
+    password,
+  });
+
+  if (!parsed.success) {
+    const message =
+      parsed.error.issues[0]?.message ?? '入力内容を確認してください。';
+    return createAuthValidationFailure(message, values, 'VALIDATION_ERROR');
+  }
 
   try {
     const supabase = await getSupabaseServerClient();
     const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
+      email: parsed.data.email,
+      password: parsed.data.password,
     });
 
     if (error) {

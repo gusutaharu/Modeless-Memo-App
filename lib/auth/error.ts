@@ -4,6 +4,7 @@ export type AuthErrorCode =
   | 'USERNAME_INVALID'
   | 'INVALID_CREDENTIALS'
   | 'DEMO_CONFIG_MISSING'
+  | 'VALIDATION_ERROR'
   | 'AUTH_ERROR';
 
 export type AuthFormValues = {
@@ -92,6 +93,20 @@ export function createAuthFailure(
     userId: null,
     errorCode: mapped.code,
     errorMessage: mapped.uiMessage,
+    values,
+  };
+}
+
+export function createAuthValidationFailure(
+  message: string,
+  values?: AuthFormValues,
+  errorCode: AuthErrorCode = 'VALIDATION_ERROR',
+): AuthActionResult {
+  return {
+    ok: false,
+    userId: null,
+    errorCode,
+    errorMessage: message,
     values,
   };
 }
