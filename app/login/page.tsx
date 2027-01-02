@@ -96,12 +96,12 @@ export default function LoginRoutePage() {
           >
             {isGuestPending ? 'ゲストログイン中...' : 'ゲストログイン'}
           </button>
-          {guestState && !guestState.ok && guestState.errorMessage && (
-            <p className={styles.errorText} role="alert">
-              {guestState.errorMessage}
-            </p>
-          )}
         </div>
+        {guestState && !guestState.ok && guestState.errorMessage && (
+          <p className={styles.errorText} role="alert">
+            {guestState.errorMessage}
+          </p>
+        )}
         {displayedUserId && <p>ログインユーザー: {displayedUserId}</p>}
       </section>
     </div>
